@@ -1,0 +1,105 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  background-image: var(--testimony-wash);
+  background-repeat: no-repeat;
+  background-size: 100% 480px;
+  color: var(--color-text);
+}
+
+.header {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(var(--space-4) + env(safe-area-inset-top))
+    clamp(var(--space-4), 6vw, var(--space-8)) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brandName {
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.brandSub {
+  font-size: var(--testimony-label);
+  font-weight: 500;
+  letter-spacing: var(--testimony-tracking-label);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}
+
+.tagline {
+  font-size: var(--testimony-label);
+  font-weight: 500;
+  letter-spacing: var(--testimony-tracking-label);
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(var(--space-4), 6vw, var(--space-8))
+    calc(var(--space-16) + env(safe-area-inset-bottom));
+}
+
+.footer {
+  padding: var(--space-5) clamp(var(--space-4), 6vw, var(--space-8))
+    calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  font-size: var(--testimony-label);
+  letter-spacing: var(--testimony-tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: var(--space-10);
+  }
+}
+
+@media (max-width: 420px) {
+  .tagline {
+    display: none;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+  }
+}

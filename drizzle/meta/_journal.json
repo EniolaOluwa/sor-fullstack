@@ -29,6 +29,27 @@
       "when": 1795346957210,
       "tag": "0003_chemical_boom_boom",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796237908293,
+      "tag": "0004_living_nova",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796240512273,
+      "tag": "0005_redundant_franklin_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796243053095,
+      "tag": "0006_shiny_enchantress",
+      "breakpoints": true
     }
   ]
 }

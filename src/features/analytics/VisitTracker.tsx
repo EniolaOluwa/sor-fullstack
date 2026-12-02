@@ -17,11 +17,19 @@ function getVisitorId(): string {
   }
 }
 
+type VisitTrackerProps = {
+  /** Beacon endpoint — each product records into its own table. */
+  endpoint?: string;
+};
+
 /**
- * Fires a page-view beacon to /api/track on each audience navigation. Mounted
- * in the audience layout, so only public pages are tracked.
+ * Fires a page-view beacon on each navigation. Mounted in the audience layout
+ * (Sound of Revival) and the testimony layout (standalone product), so the two
+ * products keep separate analytics.
  */
-export default function VisitTracker() {
+export default function VisitTracker({
+  endpoint = "/api/track",
+}: VisitTrackerProps) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -30,18 +38,18 @@ export default function VisitTracker() {
 
     if (typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon(
-        "/api/track",
+        endpoint,
         new Blob([body], { type: "application/json" }),
       );
     } else {
-      void fetch("/api/track", {
+      void fetch(endpoint, {
         method: "POST",
         body,
         headers: { "Content-Type": "application/json" },
         keepalive: true,
       });
     }
-  }, [pathname]);
+  }, [pathname, endpoint]);
 
   return null;
 }

@@ -22,6 +22,9 @@ import {
 export const liveModeValues = ["idle", "program", "song", "qr"] as const;
 export const liveModeEnum = pgEnum("live_mode", liveModeValues);
 
+export const testimonyKindValues = ["text", "video"] as const;
+export const testimonyKindEnum = pgEnum("testimony_kind", testimonyKindValues);
+
 export type LyricSection = {
   type: "verse" | "chorus" | "bridge" | "tag" | "intro" | "outro" | "recitation";
   label?: string;
@@ -162,6 +165,87 @@ export const visits = pgTable(
   ],
 );
 
+/**
+ * Programs for the standalone Testimony product (e.g. Sunday services). The
+ * public dropdown only shows active programs; the admin manages the list from
+ * its dashboard. Independent of Sound of Revival's program items.
+ */
+export const testimonyPrograms = pgTable(
+  "testimony_programs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull().unique(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("testimony_programs_created_at_idx").on(t.createdAt)],
+);
+
+/**
+ * Audience testimonies — the standalone "Testimony" product. Either written
+ * text or a short video (max 4 minutes) hosted on Cloudinary. Reviewable only
+ * in its own admin; there is intentionally no public wall yet.
+ */
+export const testimonies = pgTable(
+  "testimonies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: testimonyKindEnum("kind").notNull(),
+    /** Program in which the miracle took place (required on submission). */
+    programId: uuid("program_id").references(() => testimonyPrograms.id, {
+      onDelete: "set null",
+    }),
+    /** Null means submitted anonymously. */
+    authorName: text("author_name"),
+    /** Written testimony (kind = "text"). */
+    body: text("body"),
+    /** Cloudinary playback URL (kind = "video"). */
+    videoUrl: text("video_url"),
+    /** Cloudinary public id — needed to delete the asset later. */
+    videoPublicId: text("video_public_id"),
+    /** Duration in seconds as reported by Cloudinary. */
+    videoDurationSeconds: integer("video_duration_seconds"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("testimonies_created_at_idx").on(t.createdAt),
+    index("testimonies_program_idx").on(t.programId),
+  ],
+);
+
+/**
+ * Visit tracking for the standalone Testimony product. Kept separate from the
+ * Sound of Revival `visits` table so the two products never share analytics.
+ * Country/region/city are derived from the request IP at write time — the raw
+ * IP address itself is never stored.
+ */
+export const testimonyVisits = pgTable(
+  "testimony_visits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    visitorId: uuid("visitor_id").notNull(),
+    path: text("path").notNull(),
+    deviceType: text("device_type").notNull(),
+    os: text("os"),
+    browser: text("browser"),
+    userAgent: text("user_agent"),
+    country: text("country"),
+    region: text("region"),
+    city: text("city"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("testimony_visits_created_at_idx").on(t.createdAt),
+    index("testimony_visits_visitor_idx").on(t.visitorId),
+  ],
+);
+
 export const eventsRelations = relations(events, ({ many, one }) => ({
   programItems: many(programItems),
   songs: many(songs),
@@ -220,6 +304,13 @@ export type ProgramItemSong = typeof programItemSongs.$inferSelect;
 export type NewProgramItemSong = typeof programItemSongs.$inferInsert;
 export type LiveState = typeof liveState.$inferSelect;
 export type NewLiveState = typeof liveState.$inferInsert;
+export type Testimony = typeof testimonies.$inferSelect;
+export type NewTestimony = typeof testimonies.$inferInsert;
+export type TestimonyKind = (typeof testimonyKindValues)[number];
+export type TestimonyProgram = typeof testimonyPrograms.$inferSelect;
+export type NewTestimonyProgram = typeof testimonyPrograms.$inferInsert;
+export type TestimonyVisit = typeof testimonyVisits.$inferSelect;
+export type NewTestimonyVisit = typeof testimonyVisits.$inferInsert;
 export type LiveMode = (typeof liveModeValues)[number];
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;

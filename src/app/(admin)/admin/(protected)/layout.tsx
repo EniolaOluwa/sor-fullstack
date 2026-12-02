@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +7,10 @@ import Button from "@/components/ui/Button";
 import { logout } from "@/features/auth/actions";
 import { getCurrentAdmin } from "@/server/auth/guards";
 import styles from "./layout.module.css";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Auth-gated admin shell. Reads the session on every request, so the segment

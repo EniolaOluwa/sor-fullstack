@@ -43,6 +43,7 @@ Semantic aliases (used in components, never the raw scale):
 | `--color-primary` | navy-800 | Primary actions |
 | `--color-danger` | red-600 | Destructive, live warnings |
 | `--color-success` | `#2E7D4F` | Confirmed states |
+| `--color-focus` | gold-500 (gold-400 on dark, white on testimony) | Focus ring |
 
 ### 1.2 Contrast rules
 
@@ -123,8 +124,9 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 
 - Durations: `--dur-fast: 150ms` · `--dur-base: 200ms` · `--dur-slow: 300ms`
 - Easing: `--ease-standard: cubic-bezier(0.2, 0, 0, 1)`; exit fades use `--ease-exit`.
-- Only the display surface animates meaningfully (crossfade between modes).
-  All motion respects `prefers-reduced-motion: reduce` by collapsing to opacity-only.
+- The display and testimony surfaces animate meaningfully (crossfades, entrance
+  reveals, record states). Admin and audience stay near-static.
+- All motion respects `prefers-reduced-motion: reduce` by collapsing to opacity-only.
 
 ### 3.5 Z-index
 
@@ -161,6 +163,35 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 - Mode transitions crossfade `--dur-slow`; text never animates word-by-word.
 - QR codes on display: minimum 30vh square, gold frame (`--glow-gold`), caption in
   `--display-meta`.
+
+### 4.4 Testimony (standalone DLCF Lugbe product, light)
+
+A deliberately separate system for the standalone **Testimony** product
+(`/testimony`, admin at `/testimony/admin`), branded for **DLCF Lugbe**. The
+church logo is the only color on the page; everything else is ink on white.
+
+- Background pure white `#FFF`, near-black text `#101014`; muted text
+  `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream.
+- Type: Geist Sans for UI and body; **Instrument Serif** (regular + italic) for
+  the hero and display headings. No SOR Playfair/script fonts.
+- Layout: single column, max width `560px`, `100dvh` with safe-area insets; the
+  primary actions sit in thumb reach on mobile.
+- Motion: entrance reveals `--testimony-dur-enter` `--testimony-ease-out`;
+  interactive states `--testimony-dur-ui`. A record button pulse, timer bar, and
+  success check are the only looping/flourish animations.
+- Focus ring: 2px ink (`--color-focus`).
+- Video: in-page recorder with a 4:00 hard stop, native `<video controls>` for
+  review before saving, plus a native-camera fallback (`capture` input).
+  Recording runs in an **immersive full-screen capture view**: the camera fills
+  the screen with controls overlaid (`testimony-capture` dark scope), review
+  keeps the video full-screen with a white bottom sheet for name + save, and
+  the view exits full-screen after submission.
+- Buttons are solid ink with white text; secondary actions are 1px ink outlines.
+  Cards use `--shadow-card` on white with hairline borders.
+- Admin (same surface, denser scale): left sidebar with the DLCF mark, ink
+  active nav pills, serif page titles/stat numbers, date-range pills and tabs.
+  Programs (e.g. Sunday Service) are managed from the dashboard; the public
+  form requires selecting one of the active programs.
 
 ---
 
