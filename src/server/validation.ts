@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { createInsertSchema, createUpdateSchema } from "drizzle-zod";
-import { events, liveState, programItems, songs } from "./db/schema";
+import {
+  events,
+  liveState,
+  programItems,
+  songs,
+  testimonies,
+  testimonyPrograms,
+} from "./db/schema";
 
 /**
  * Zod schemas derived from the Drizzle schema (single source of truth).
@@ -60,4 +67,53 @@ export const songUpdateSchema = createUpdateSchema(songs, { slug, title });
 export const liveStateUpdateSchema = createUpdateSchema(liveState).omit({
   eventId: true,
   updatedAt: true,
+});
+
+/* Testimonies */
+
+const testimonyAuthorName = z
+  .string()
+  .trim()
+  .max(80, "Keep the name under 80 characters")
+  .nullish();
+
+const testimonyProgramId = z.string().uuid("Choose a program");
+
+export const testimonyInsertSchema = createInsertSchema(testimonies, {
+  authorName: testimonyAuthorName,
+  body: z
+    .string()
+    .trim()
+    .min(5, "Write a little more")
+    .max(2000, "Keep it under 2,000 characters")
+    .nullish(),
+});
+
+/** Program names managed from the testimony admin dashboard. */
+export const testimonyProgramInsertSchema = createInsertSchema(
+  testimonyPrograms,
+  {
+    name: z
+      .string()
+      .trim()
+      .min(2, "Enter a program name")
+      .max(80, "Keep the name under 80 characters"),
+  },
+);
+
+/** Input accepted by the public text submission action. */
+export const textTestimonyInputSchema = testimonyInsertSchema
+  .pick({ authorName: true, body: true })
+  .extend({ programId: testimonyProgramId });
+
+/** Input accepted by the public video finalize action. */
+export const videoTestimonyInputSchema = z.object({
+  authorName: testimonyAuthorName,
+  publicId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(400)
+    .refine((value) => !value.includes(".."), "Invalid video reference"),
+  programId: testimonyProgramId,
 });

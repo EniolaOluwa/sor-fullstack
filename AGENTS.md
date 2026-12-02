@@ -20,6 +20,14 @@ Three surfaces share one codebase:
 - **Display** (`src/app/(display)/display/`) — fullscreen 16:9 projection that follows
   `live_state`; no chrome, no interaction.
 
+**Standalone product in the same app:** the **Testimony** product
+(`/testimony`, admin at `/testimony/admin`) is intentionally isolated — branded
+for **DLCF Lugbe**, its own light black-and-white design system
+(`design.md` §4.4), its own tables (`testimonies`, `testimony_programs`,
+`testimony_visits`), its own visit beacon (`/api/testimony/visit`), and its own
+admin chrome. It shares only the admin session/login. Do not couple it to
+`events`, the SOR surfaces, or the SOR analytics tables.
+
 ## Commands
 
 - `yarn dev` / `yarn build` / `yarn start` / `yarn lint`
@@ -99,6 +107,9 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
 - `SESSION_SECRET` — iron-session password, ≥ 32 chars
 - `NEXT_PUBLIC_APP_URL` — public origin used in QR codes
 - `MEDIA_DIR` — persistent directory for uploaded images (Dokploy volume)
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` —
+  signed direct uploads for testimony videos (max 4 minutes); browser uploads
+  go straight to Cloudinary, the server verifies duration via the Admin API
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used by `yarn db:seed`
 - `IG_OEMBED_TOKEN` — optional; enables Instagram oEmbed auto-fill
 

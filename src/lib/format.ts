@@ -16,3 +16,14 @@ export function formatEventDate(date: Date | null): string | null {
     timeZone: EVENT_TIME_ZONE,
   }).format(date);
 }
+
+/** Compact admin timestamp, e.g. "2 Dec, 7:41 pm". */
+export function formatDateTimeShort(date: Date): string {
+  return new Intl.DateTimeFormat("en-NG", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: EVENT_TIME_ZONE,
+  }).format(date);
+}

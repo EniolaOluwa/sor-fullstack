@@ -35,6 +35,7 @@
   --color-danger: var(--color-red-600);
   --color-success: #2e7d4f;
   --color-link: var(--color-royal-600);
+  --color-focus: var(--color-gold-500);
 
   /* Typography */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
@@ -140,4 +141,86 @@
   --color-primary: var(--color-gold-500);
   --color-primary-hover: var(--color-gold-400);
   --color-link: var(--color-gold-400);
+  --color-focus: var(--color-gold-400);
+}
+
+/*
+ * Testimony surface: the standalone DLCF Lugbe product. A quiet, light,
+ * black-on-white editorial system — the church logo is the only color on the
+ * page. Deliberately different from the cream/navy audience surfaces.
+ */
+[data-surface="testimony"] {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f6f6f4;
+  --color-text: #101014;
+  --color-text-muted: #5b5f66;
+  --color-border: rgb(16 16 20 / 0.12);
+  --color-border-strong: rgb(16 16 20 / 0.34);
+  --color-primary: #101014;
+  --color-primary-hover: #33363c;
+  --color-accent: #101014;
+  --color-accent-soft: rgb(16 16 20 / 0.05);
+  --color-link: #101014;
+  --color-danger: #c1272d;
+  --color-success: #2e7d4f;
+  --color-focus: #101014;
+
+  /* Testimony type scale */
+  --font-testimony-display: var(--font-instrument-serif), Georgia,
+    "Times New Roman", serif;
+  --testimony-hero: clamp(2.75rem, 10vw, 6.25rem);
+  --testimony-display: clamp(2rem, 7vw, 3.5rem);
+  --testimony-label: 0.6875rem;
+  --testimony-tracking-tight: -0.02em;
+  --testimony-tracking-label: 0.2em;
+
+  /* Testimony motion */
+  --testimony-dur-enter: 650ms;
+  --testimony-dur-ui: 240ms;
+  --testimony-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --testimony-ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Testimony effects */
+  --testimony-glow: 0 18px 50px rgb(16 16 20 / 0.1);
+  --testimony-wash: radial-gradient(
+    120% 70% at 50% 0%,
+    rgb(16 16 20 / 0.035) 0%,
+    rgb(16 16 20 / 0) 62%
+  );
+  --testimony-overlay: rgb(0 0 0 / 0.62);
+}
+
+/*
+ * Immersive capture chrome — the full-screen recording/review view. Dark, like
+ * a native camera UI; the review sheet nested inside it switches back to the
+ * light testimony surface.
+ */
+[data-surface="testimony-capture"] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-raised: #141414;
+  --color-text: #ffffff;
+  --color-text-muted: rgb(255 255 255 / 0.68);
+  --color-border: rgb(255 255 255 / 0.2);
+  --color-border-strong: rgb(255 255 255 / 0.82);
+  --color-primary: #ffffff;
+  --color-primary-hover: #d6d6d6;
+  --color-link: #ffffff;
+  --color-danger: #ff6b6b;
+  --color-focus: #ffffff;
+
+  --capture-chrome: rgb(0 0 0 / 0.35);
+  --capture-scrim-top: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.55) 0%,
+    rgb(0 0 0 / 0) 100%
+  );
+  --capture-scrim-bottom: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.65) 0%,
+    rgb(0 0 0 / 0) 100%
+  );
 }

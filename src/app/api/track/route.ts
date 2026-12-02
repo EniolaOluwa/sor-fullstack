@@ -3,8 +3,8 @@ import { isBot, parseDevice } from "@/lib/device";
 import { recordVisit } from "@/server/services/analytics";
 
 /**
- * First-party page-view beacon. Called from the audience surface only.
- * No IP addresses are stored.
+ * First-party page-view beacon for the Sound of Revival surfaces. Called from
+ * the audience layout only. No IP addresses are stored.
  */
 
 const bodySchema = z.object({

@@ -3,8 +3,9 @@ import { SESSION_COOKIE_NAME } from "@/server/auth/constants";
 
 /**
  * Optimistic check only: redirects visitors with no session cookie away from
- * /admin. The real authorization lives in the admin layout and in
- * `requireAdmin()` on every mutation.
+ * the admin areas (`/admin` for Sound of Revival, `/testimony/admin` for the
+ * standalone Testimony product). The real authorization lives in each admin
+ * layout and in `requireAdmin()` on every mutation.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,5 +23,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/testimony/admin/:path*"],
 };

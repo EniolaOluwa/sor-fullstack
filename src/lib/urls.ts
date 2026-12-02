@@ -20,6 +20,11 @@ export function siteUrl(): string {
   return publicAppUrl();
 }
 
+/** Canonical URL of the standalone Testimony product page. */
+export function testimonyUrl(): string {
+  return `${publicAppUrl()}/testimony`;
+}
+
 export function siteQrPath(): string {
   return "/api/qr/site";
 }
