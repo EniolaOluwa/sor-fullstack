@@ -1,0 +1,15 @@
+# Nixpacks build plan for Dokploy.
+#
+# Nixpacks precedence is: provider < this file < environment < CLI, so the
+# app's NIXPACKS_* env vars still win where they are set (the build command).
+# Install and start are pinned here:
+#  - `--immutable` replaces Nixpacks' Yarn-1-era `--check-cache` install,
+#    which made the link step crawl on this box.
+#  - Start runs migrations, then serves the standalone output (the copies of
+#    `.next/static` and `public` are required by `node server.js`).
+
+[phases.install]
+cmds = ["corepack enable && yarn install --immutable"]
+
+[start]
+cmd = "yarn db:migrate && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public && node .next/standalone/server.js"
