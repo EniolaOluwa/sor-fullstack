@@ -180,8 +180,9 @@ church logo is the only color on the page; everything else is ink on white.
   interactive states `--testimony-dur-ui`. A record button pulse, timer bar, and
   success check are the only looping/flourish animations.
 - Focus ring: 2px ink (`--color-focus`).
-- Video: in-page recorder with a 4:00 hard stop, native `<video controls>` for
-  review before saving, plus a native-camera fallback (`capture` input).
+- Video: in-page recorder with a 2:00 hard stop and pause/resume, native
+  `<video controls>` for review before saving, plus a native-camera fallback
+  (`capture` input).
   Recording runs in an **immersive full-screen capture view**: the camera fills
   the screen with controls overlaid (`testimony-capture` dark scope), review
   keeps the video full-screen with a white bottom sheet for name + save, and

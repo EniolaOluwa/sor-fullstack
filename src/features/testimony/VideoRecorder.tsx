@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   LoaderCircle,
+  Pause,
+  Play,
   RotateCcw,
   Upload,
   Video,
@@ -108,12 +110,13 @@ export default function VideoRecorder({
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [canPause, setCanPause] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [name, setName] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
   const [programId, setProgramId] = useState("");
   const [website, setWebsite] = useState("");
 
@@ -121,6 +124,8 @@ export default function VideoRecorder({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startedAtRef = useRef(0);
+  const pausedAccumMsRef = useRef(0);
+  const pauseStartedAtRef = useRef<number | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const previewRef = useRef<HTMLVideoElement | null>(null);
   const blobUrlRef = useRef<string | null>(null);
@@ -145,6 +150,25 @@ export default function VideoRecorder({
   function stopTracks() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+  }
+
+  /** Seconds recorded so far, excluding any paused spans. */
+  function activeElapsedSeconds(now = Date.now()): number {
+    const pausedNow =
+      pauseStartedAtRef.current === null ? 0 : now - pauseStartedAtRef.current;
+    return Math.max(
+      0,
+      (now - startedAtRef.current - pausedAccumMsRef.current - pausedNow) /
+        1000,
+    );
+  }
+
+  /** Resume (if paused) then stop, so browsers flush the final chunks. */
+  function haltRecorder() {
+    const recorder = recorderRef.current;
+    if (!recorder || recorder.state === "inactive") return;
+    if (recorder.state === "paused") recorder.resume();
+    recorder.stop();
   }
 
   /** Best-effort browser fullscreen — iOS has no element-fullscreen API. */
@@ -210,8 +234,7 @@ export default function VideoRecorder({
     return () => {
       mountedRef.current = false;
       clearTick();
-      const recorder = recorderRef.current;
-      if (recorder && recorder.state === "recording") recorder.stop();
+      haltRecorder();
       streamRef.current?.getTracks().forEach((track) => track.stop());
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
       if (nativeFullscreenRef.current && document.fullscreenElement) {
@@ -223,18 +246,48 @@ export default function VideoRecorder({
   function stopRecording() {
     clearTick();
     const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") recorder.stop();
+    if (!recorder || recorder.state === "inactive") return;
+
+    // Bank the paused span so the final duration excludes it.
+    if (pauseStartedAtRef.current !== null) {
+      pausedAccumMsRef.current += Date.now() - pauseStartedAtRef.current;
+      pauseStartedAtRef.current = null;
+    }
+
+    haltRecorder();
+  }
+
+  function togglePause() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+
+    if (recorder.state === "paused") {
+      recorder.resume();
+      if (pauseStartedAtRef.current !== null) {
+        pausedAccumMsRef.current += Date.now() - pauseStartedAtRef.current;
+        pauseStartedAtRef.current = null;
+      }
+      setPaused(false);
+    } else if (recorder.state === "recording") {
+      recorder.pause();
+      pauseStartedAtRef.current = Date.now();
+      setPaused(true);
+    } else {
+      return;
+    }
+
+    navigator.vibrate?.(30);
   }
 
   function cancelLive() {
     cancelledRef.current = true;
     clearTick();
-    const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") recorder.stop();
+    haltRecorder();
     stopTracks();
     exitNativeFullscreen();
     setStage("idle");
     setElapsed(0);
+    setPaused(false);
     setError(null);
   }
 
@@ -243,6 +296,9 @@ export default function VideoRecorder({
 
     setError(null);
     cancelledRef.current = false;
+    pausedAccumMsRef.current = 0;
+    pauseStartedAtRef.current = null;
+    setPaused(false);
 
     if (
       !navigator.mediaDevices?.getUserMedia ||
@@ -285,6 +341,7 @@ export default function VideoRecorder({
       const recorder = new MediaRecorder(stream, recorderOptions);
       recorderRef.current = recorder;
       chunksRef.current = [];
+      setCanPause(typeof recorder.pause === "function");
 
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunksRef.current.push(event.data);
@@ -303,12 +360,15 @@ export default function VideoRecorder({
           type: recorder.mimeType || "video/webm",
         });
         chunksRef.current = [];
-        const seconds = (Date.now() - startedAtRef.current) / 1000;
+        const seconds = activeElapsedSeconds();
 
         if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
         const url = URL.createObjectURL(recorded);
         blobUrlRef.current = url;
 
+        pausedAccumMsRef.current = 0;
+        pauseStartedAtRef.current = null;
+        setPaused(false);
         setBlob(recorded);
         setBlobUrl(url);
         setDuration(Math.min(MAX_VIDEO_SECONDS, seconds));
@@ -321,7 +381,7 @@ export default function VideoRecorder({
       setStage("recording");
 
       tickRef.current = setInterval(() => {
-        const seconds = (Date.now() - startedAtRef.current) / 1000;
+        const seconds = activeElapsedSeconds();
         setElapsed(seconds);
 
         if (seconds >= MAX_VIDEO_SECONDS) {
@@ -355,6 +415,9 @@ export default function VideoRecorder({
       blobUrlRef.current = null;
     }
 
+    pausedAccumMsRef.current = 0;
+    pauseStartedAtRef.current = null;
+    setPaused(false);
     setBlob(null);
     setBlobUrl(null);
     setDuration(null);
@@ -374,6 +437,9 @@ export default function VideoRecorder({
       blobUrlRef.current = null;
     }
 
+    pausedAccumMsRef.current = 0;
+    pauseStartedAtRef.current = null;
+    setPaused(false);
     setBlob(null);
     setBlobUrl(null);
     setDuration(null);
@@ -415,7 +481,7 @@ export default function VideoRecorder({
 
       if (seconds > MAX_VIDEO_SECONDS_TOLERANCE) {
         URL.revokeObjectURL(url);
-        setError("Videos must be 4 minutes or shorter — trim it and try again.");
+        setError("Videos must be 2 minutes or shorter — trim it and try again.");
         return;
       }
 
@@ -438,6 +504,11 @@ export default function VideoRecorder({
 
   async function save() {
     if (!blob || stage === "uploading") return;
+
+    if (name.trim().length < 2) {
+      setError("Please add your name.");
+      return;
+    }
 
     if (!programId) {
       setError("Please choose the program where this happened.");
@@ -473,7 +544,6 @@ export default function VideoRecorder({
 
       const result = await finalizeVideoTestimony({
         authorName: name,
-        anonymous,
         publicId,
         programId,
         website,
@@ -543,8 +613,11 @@ export default function VideoRecorder({
 
                 {stage === "recording" && (
                   <span className={styles.recBadge}>
-                    <span className={styles.recDot} aria-hidden="true" />
-                    REC {formatClock(elapsed)}
+                    <span
+                      className={paused ? styles.pausedDot : styles.recDot}
+                      aria-hidden="true"
+                    />
+                    {paused ? "PAUSED" : `REC ${formatClock(elapsed)}`}
                   </span>
                 )}
               </div>
@@ -561,14 +634,32 @@ export default function VideoRecorder({
 
             <div className={styles.captureBottom}>
               {stage === "recording" ? (
-                <button
-                  type="button"
-                  className={styles.stopButton}
-                  onClick={stopRecording}
-                  aria-label="Stop recording"
-                >
-                  <span className={styles.stopSquare} aria-hidden="true" />
-                </button>
+                <div className={styles.captureControls}>
+                  {canPause && (
+                    <button
+                      type="button"
+                      className={styles.pauseButton}
+                      onClick={togglePause}
+                      aria-label={
+                        paused ? "Resume recording" : "Pause recording"
+                      }
+                    >
+                      {paused ? (
+                        <Play size={28} aria-hidden="true" />
+                      ) : (
+                        <Pause size={28} aria-hidden="true" />
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={styles.stopButton}
+                    onClick={stopRecording}
+                    aria-label="Stop recording"
+                  >
+                    <span className={styles.stopSquare} aria-hidden="true" />
+                  </button>
+                </div>
               ) : (
                 <LoaderCircle
                   size={30}
@@ -578,7 +669,9 @@ export default function VideoRecorder({
               )}
               <p className={styles.captureHint}>
                 {stage === "recording"
-                  ? `${formatClock(MAX_VIDEO_SECONDS - elapsed)} left — tap to stop`
+                  ? paused
+                    ? "Paused — tap play to resume"
+                    : `${formatClock(MAX_VIDEO_SECONDS - elapsed)} left — tap to stop`
                   : "Starting the camera…"}
               </p>
             </div>
@@ -620,8 +713,6 @@ export default function VideoRecorder({
               <AuthorFields
                 name={name}
                 onNameChange={setName}
-                anonymous={anonymous}
-                onAnonymousChange={setAnonymous}
                 programs={programs}
                 programId={programId}
                 onProgramChange={setProgramId}
@@ -660,7 +751,7 @@ export default function VideoRecorder({
                     type="button"
                     className={styles.primaryButton}
                     onClick={save}
-                    disabled={!programId}
+                    disabled={!programId || name.trim().length < 2}
                   >
                     <Upload size={18} aria-hidden="true" />
                     Save testimony
@@ -712,7 +803,7 @@ export default function VideoRecorder({
         >
           <span className={styles.recordDot} aria-hidden="true" />
         </button>
-        <p className={styles.recordHint}>Up to 4:00 · review it before saving</p>
+        <p className={styles.recordHint}>Up to 2:00 · review it before saving</p>
       </div>
 
       <input

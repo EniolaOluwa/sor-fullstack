@@ -185,7 +185,7 @@ export const testimonyPrograms = pgTable(
 
 /**
  * Audience testimonies — the standalone "Testimony" product. Either written
- * text or a short video (max 4 minutes) hosted on Cloudinary. Reviewable only
+ * text or a short video (max 2 minutes) hosted on Cloudinary. Reviewable only
  * in its own admin; there is intentionally no public wall yet.
  */
 export const testimonies = pgTable(
@@ -197,7 +197,7 @@ export const testimonies = pgTable(
     programId: uuid("program_id").references(() => testimonyPrograms.id, {
       onDelete: "set null",
     }),
-    /** Null means submitted anonymously. */
+    /** Nullable only for legacy anonymous rows — new submissions require a name. */
     authorName: text("author_name"),
     /** Written testimony (kind = "text"). */
     body: text("body"),

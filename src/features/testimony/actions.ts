@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import {
@@ -62,7 +63,6 @@ function firstIssue(error: { issues: { message: string }[] }): string {
 export async function submitTextTestimony(input: {
   authorName: string;
   body: string;
-  anonymous: boolean;
   programId: string;
   /** Honeypot — a real visitor never fills this. Bots get a fake success. */
   website: string;
@@ -78,7 +78,7 @@ export async function submitTextTestimony(input: {
   }
 
   const parsed = textTestimonyInputSchema.safeParse({
-    authorName: input.anonymous ? null : input.authorName || null,
+    authorName: input.authorName,
     body: input.body,
     programId: input.programId,
   });
@@ -122,7 +122,6 @@ export async function requestVideoUploadSignature(): Promise<SignatureResult> {
 
 export async function finalizeVideoTestimony(input: {
   authorName: string;
-  anonymous: boolean;
   publicId: string;
   programId: string;
   /** Honeypot — see submitTextTestimony. */
@@ -143,7 +142,7 @@ export async function finalizeVideoTestimony(input: {
   }
 
   const parsed = videoTestimonyInputSchema.safeParse({
-    authorName: input.anonymous ? null : input.authorName || null,
+    authorName: input.authorName,
     publicId: input.publicId,
     programId: input.programId,
   });
@@ -205,7 +204,7 @@ export async function finalizeVideoTestimony(input: {
     await destroyVideo(publicId);
     return {
       ok: false,
-      error: "Videos must be 4 minutes or shorter — please record it again.",
+      error: "Videos must be 2 minutes or shorter — please record it again.",
     };
   }
 
@@ -236,6 +235,10 @@ export async function deleteTestimonyAction(formData: FormData) {
   if (row?.videoPublicId) {
     await destroyVideo(row.videoPublicId);
   }
+
+  // The admin list reads uncached; refresh the client router so the deleted
+  // row disappears without a manual reload.
+  refresh();
 }
 
 export type TestimonyProgramFormState = {

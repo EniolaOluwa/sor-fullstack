@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { connection } from "next/server";
-import ConfirmForm from "@/components/ui/ConfirmForm";
+import ConfirmDelete from "@/features/testimony/ConfirmDelete";
+import ExpandableBody from "@/features/testimony/ExpandableBody";
+import InlineVideoPlayer from "@/features/testimony/InlineVideoPlayer";
 import { deleteTestimonyAction } from "@/features/testimony/actions";
 import RangePicker from "@/features/testimony/RangePicker";
 import admin from "@/features/testimony/admin.module.css";
@@ -88,47 +89,21 @@ function TestimonyRow({ row }: { row: TestimonyWithProgram }) {
         <p className={admin.program}>{row.programName ?? "No program"}</p>
 
         {isVideo ? (
-          <div className={admin.videoInfo}>
-            {thumb && row.videoUrl && (
-              <a
-                href={row.videoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={admin.thumbLink}
-              >
-                <Image
-                  src={thumb}
-                  alt=""
-                  width={120}
-                  height={68}
-                  className={admin.thumb}
-                />
-              </a>
-            )}
-            <span className={admin.duration}>
-              {formatDuration(row.videoDurationSeconds)}
-            </span>
-            {row.videoUrl && (
-              <a
-                href={row.videoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={admin.videoLink}
-              >
-                Play ↗
-              </a>
-            )}
-          </div>
-        ) : (
-          <p className={admin.body}>{row.body}</p>
-        )}
+          <InlineVideoPlayer
+            videoUrl={row.videoUrl}
+            thumbUrl={thumb}
+            durationLabel={formatDuration(row.videoDurationSeconds)}
+          />
+        ) : row.body ? (
+          <ExpandableBody body={row.body} />
+        ) : null}
       </div>
 
       <div className={admin.rowMeta}>
         <span className={admin.date}>
           {formatDateTimeShort(row.createdAt)}
         </span>
-        <ConfirmForm
+        <ConfirmDelete
           action={deleteTestimonyAction}
           message="Delete this testimony? This cannot be undone."
         >
@@ -136,7 +111,7 @@ function TestimonyRow({ row }: { row: TestimonyWithProgram }) {
           <button type="submit" className={admin.deleteButton}>
             Delete
           </button>
-        </ConfirmForm>
+        </ConfirmDelete>
       </div>
     </li>
   );

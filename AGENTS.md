@@ -108,7 +108,7 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
 - `NEXT_PUBLIC_APP_URL` — public origin used in QR codes
 - `MEDIA_DIR` — persistent directory for uploaded images (Dokploy volume)
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` —
-  signed direct uploads for testimony videos (max 4 minutes); browser uploads
+  signed direct uploads for testimony videos (max 2 minutes); browser uploads
   go straight to Cloudinary, the server verifies duration via the Admin API
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used by `yarn db:seed`
 - `IG_OEMBED_TOKEN` — optional; enables Instagram oEmbed auto-fill
