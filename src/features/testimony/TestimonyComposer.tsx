@@ -59,7 +59,7 @@ export default function TestimonyComposer({
           </span>
           <span className={styles.choiceTitle}>Record it</span>
           <span className={styles.choiceBody}>
-            Say it on camera — up to four minutes.
+            Say it on camera — up to two minutes.
           </span>
           <ArrowRight
             size={18}

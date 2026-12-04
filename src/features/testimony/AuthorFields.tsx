@@ -10,20 +10,16 @@ export type ProgramOption = {
 type AuthorFieldsProps = {
   name: string;
   onNameChange: (value: string) => void;
-  anonymous: boolean;
-  onAnonymousChange: (value: boolean) => void;
   programs: ProgramOption[];
   programId: string;
   onProgramChange: (value: string) => void;
   disabled?: boolean;
 };
 
-/** Name + program + anonymous toggle, shared by the write and record flows. */
+/** Name + program fields, shared by the write and record flows. */
 export default function AuthorFields({
   name,
   onNameChange,
-  anonymous,
-  onAnonymousChange,
   programs,
   programId,
   onProgramChange,
@@ -40,10 +36,12 @@ export default function AuthorFields({
           autoComplete="name"
           enterKeyHint="next"
           maxLength={80}
+          minLength={2}
+          required
           placeholder="e.g. Grace Okafor"
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
-          disabled={disabled || anonymous}
+          disabled={disabled}
         />
       </label>
 
@@ -67,27 +65,6 @@ export default function AuthorFields({
           ))}
         </select>
       </label>
-
-      <div className={styles.switchRow}>
-        <span className={styles.switchText}>
-          <span className={styles.switchTitle}>Post anonymously</span>
-          <span className={styles.switchHint}>
-            Leave your name out of the submission.
-          </span>
-        </span>
-        <label className={styles.switch}>
-          <input
-            className={styles.switchInput}
-            type="checkbox"
-            checked={anonymous}
-            onChange={(event) => onAnonymousChange(event.target.checked)}
-            disabled={disabled}
-          />
-          <span className={styles.switchTrack} aria-hidden="true">
-            <span className={styles.switchThumb} />
-          </span>
-        </label>
-      </div>
     </>
   );
 }

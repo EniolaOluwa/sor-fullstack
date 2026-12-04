@@ -17,7 +17,6 @@ export default function TextTestimonyForm({
   programs: ProgramOption[];
 }) {
   const [name, setName] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
   const [programId, setProgramId] = useState("");
   const [body, setBody] = useState("");
   const [website, setWebsite] = useState("");
@@ -34,7 +33,6 @@ export default function TextTestimonyForm({
       const result = await submitTextTestimony({
         authorName: name,
         body,
-        anonymous,
         programId,
         website,
       });
@@ -79,8 +77,6 @@ export default function TextTestimonyForm({
         <AuthorFields
           name={name}
           onNameChange={setName}
-          anonymous={anonymous}
-          onAnonymousChange={setAnonymous}
           programs={programs}
           programId={programId}
           onProgramChange={setProgramId}
@@ -126,7 +122,12 @@ export default function TextTestimonyForm({
         <button
           type="submit"
           className={styles.primaryButton}
-          disabled={pending || body.trim().length < 5 || !programId}
+          disabled={
+            pending ||
+            name.trim().length < 2 ||
+            body.trim().length < 5 ||
+            !programId
+          }
         >
           {pending ? (
             <LoaderCircle size={18} className={styles.spin} aria-hidden="true" />

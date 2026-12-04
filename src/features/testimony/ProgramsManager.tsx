@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import ConfirmForm from "@/components/ui/ConfirmForm";
+import ConfirmDelete from "./ConfirmDelete";
 import {
   deleteTestimonyProgramAction,
   saveTestimonyProgramAction,
@@ -81,7 +81,7 @@ export default function ProgramsManager({
                     </form>
 
                     {program.testimonyCount === 0 && (
-                      <ConfirmForm
+                      <ConfirmDelete
                         action={deleteTestimonyProgramAction}
                         message={`Delete "${program.name}"?`}
                       >
@@ -89,7 +89,7 @@ export default function ProgramsManager({
                         <button type="submit" className={admin.dangerLink}>
                           Delete
                         </button>
-                      </ConfirmForm>
+                      </ConfirmDelete>
                     )}
                   </div>
                 </>

@@ -10,7 +10,7 @@ import styles from "./page.module.css";
 
 const pageTitle = "Testimony — DLCF Lugbe";
 const pageDescription =
-  "Write it or record it — share what God has done for you. A DLCF Lugbe testimony, in under four minutes.";
+  "Write it or record it — share what God has done for you. A DLCF Lugbe testimony, in under two minutes.";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -64,7 +64,7 @@ export default function TestimonyPage() {
           you?
         </h1>
         <p className={styles.lead}>
-          Write it in a few words, or record it in under four minutes. Your
+          Write it in a few words, or record it in under two minutes. Your
           story could strengthen someone else&apos;s faith.
         </p>
       </section>

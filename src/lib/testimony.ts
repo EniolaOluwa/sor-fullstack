@@ -5,8 +5,8 @@
 
 export const TESTIMONY_VIDEO_FOLDER = "testimonies";
 
-/** Hard product limit: four minutes. */
-export const MAX_VIDEO_SECONDS = 4 * 60;
+/** Hard product limit: two minutes. */
+export const MAX_VIDEO_SECONDS = 2 * 60;
 
 /**
  * Server-side tolerance for container duration rounding (we stop recording a
@@ -18,7 +18,7 @@ export const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
 
 /**
  * Recorder compression targets. 720p talking-head footage looks good at
- * ~1.5 Mbps; this keeps a full 4-minute clip around 45–50 MB instead of
+ * ~1.5 Mbps; this keeps a full 2-minute clip around 22–25 MB instead of
  * 100 MB+, without any client-side transcoding.
  */
 export const RECORDER_VIDEO_BPS = 1_500_000;

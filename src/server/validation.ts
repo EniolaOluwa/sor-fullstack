@@ -74,8 +74,8 @@ export const liveStateUpdateSchema = createUpdateSchema(liveState).omit({
 const testimonyAuthorName = z
   .string()
   .trim()
-  .max(80, "Keep the name under 80 characters")
-  .nullish();
+  .min(2, "Please add your name")
+  .max(80, "Keep the name under 80 characters");
 
 const testimonyProgramId = z.string().uuid("Choose a program");
 

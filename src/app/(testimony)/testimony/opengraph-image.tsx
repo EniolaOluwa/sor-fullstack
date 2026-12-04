@@ -62,7 +62,7 @@ export default function TestimonyOpengraphImage() {
             Share what God has done.
           </span>
           <span style={{ fontSize: 28, color: "#5b5f66", marginTop: 22 }}>
-            Write it or record it — in under four minutes.
+            Write it or record it — in under two minutes.
           </span>
         </div>
 
