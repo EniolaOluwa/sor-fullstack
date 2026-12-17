@@ -12,7 +12,7 @@
 }
 
 .title {
-  font-family: var(--font-testimony-display);
+  font-family: var(--font-sans);
   font-size: var(--testimony-hero);
   line-height: 0.98;
   font-weight: 400;

@@ -41,8 +41,6 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-script: var(--font-great-vibes), cursive;
 
   /* Text scale (audience & admin) */
   --text-xs: 0.75rem;
@@ -145,11 +143,12 @@
 }
 
 /*
- * Testimony surface: the standalone DLCF Lugbe product. A quiet, light,
- * black-on-white editorial system — the church logo is the only color on the
- * page. Deliberately different from the cream/navy audience surfaces.
+ * DLCF Lugbe surfaces: the public landing page and the standalone Testimony
+ * product. A quiet, light, black-on-white editorial system — the church logo
+ * is the only color on the page. Deliberately different from the SOR surfaces.
  */
-[data-surface="testimony"] {
+[data-surface="testimony"],
+[data-surface="dlcf"] {
   color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
@@ -168,13 +167,17 @@
   --color-focus: #101014;
 
   /* Testimony type scale */
-  --font-testimony-display: var(--font-instrument-serif), Georgia,
-    "Times New Roman", serif;
   --testimony-hero: clamp(2.75rem, 10vw, 6.25rem);
   --testimony-display: clamp(2rem, 7vw, 3.5rem);
   --testimony-label: 0.6875rem;
   --testimony-tracking-tight: -0.02em;
   --testimony-tracking-label: 0.2em;
+
+  /* Public DLCF Lugbe landing page */
+  --dlcf-hero: clamp(2.75rem, 6vw, 4.75rem);
+  --dlcf-title: clamp(1.5rem, 2.8vw, 2rem);
+  --dlcf-wash: var(--testimony-wash);
+  --dlcf-glow: var(--testimony-glow);
 
   /* Testimony motion */
   --testimony-dur-enter: 650ms;

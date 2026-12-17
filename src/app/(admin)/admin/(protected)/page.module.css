@@ -5,7 +5,7 @@
 }
 
 .title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-3xl);
   color: var(--color-navy-800);
 }
@@ -36,7 +36,7 @@
 }
 
 .eventTitle {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-2xl);
   color: var(--color-navy-800);
 }
@@ -70,13 +70,13 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-2xl);
   color: var(--color-navy-800);
 }
 
 .statValue {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--text-3xl);
   line-height: 1.1;
   color: var(--color-navy-800);

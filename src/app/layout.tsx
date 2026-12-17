@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import {
-  Geist,
-  Geist_Mono,
-  Great_Vibes,
-  Playfair_Display,
-} from "next/font/google";
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+} from "@/lib/site";
 import { publicAppUrl } from "@/lib/urls";
 import "./globals.css";
 
@@ -18,29 +18,24 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-const greatVibes = Great_Vibes({
-  variable: "--font-great-vibes",
-  subsets: ["latin"],
-  weight: "400",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(publicAppUrl()),
-  title: "Sound of Revival — Baze University Chapel",
-  description:
-    "Concert / Thanksgiving Service. Sunday 22 November, 1PM prompt, Baze University Multipurpose Hall.",
+  applicationName: SITE_NAME,
+  title: "DLCF Lugbe Region — Baze Church | Campus Church Abuja",
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  icons: {
+    icon: [{ url: "/dlcflogo.jpeg", type: "image/jpeg" }],
+    shortcut: ["/dlcflogo.jpeg"],
+    apple: [{ url: "/dlcflogo.jpeg", type: "image/jpeg" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${greatVibes.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>{children}</body>
     </html>

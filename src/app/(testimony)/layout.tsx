@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import VisitTracker from "@/features/analytics/VisitTracker";
-import { instrumentSerif } from "@/features/testimony/fonts";
 import logo from "@/features/testimony/assets/dlcflogo.jpeg";
 import styles from "./layout.module.css";
 
@@ -15,10 +14,7 @@ import styles from "./layout.module.css";
  */
 export default function TestimonyLayout({ children }: { children: ReactNode }) {
   return (
-    <div
-      className={`${styles.shell} ${instrumentSerif.variable}`}
-      data-surface="testimony"
-    >
+    <div className={styles.shell} data-surface="testimony">
       <header className={styles.header}>
         <Link href="/testimony" className={styles.brand}>
           <Image

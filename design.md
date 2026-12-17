@@ -64,13 +64,12 @@ Semantic aliases (used in components, never the raw scale):
 
 | Role | Family | Usage |
 | --- | --- | --- |
-| Display | **Playfair Display** (serif) | Event titles, section headings, projection headlines |
-| Script | **Great Vibes** | Event wordmark ("Sound of Revival") only — never UI or body |
-| UI / body | **Geist Sans** (already wired via `next/font`) | All interface text, audience reading text |
+| Display | **Geist Sans** (semibold) | Event titles, section headings, projection headlines |
+| UI / body | **Geist Sans** | All interface text, landing page, audience reading text |
 | Mono | **Geist Mono** | Slugs, QR codes, IDs, admin metadata |
 
-Loaded with `next/font/google` where not already present; script font is preloaded only on
-the audience hero and display idle screens.
+Only Geist Sans and Geist Mono are loaded via `next/font`; no serif or script webfont
+faces are used.
 
 ### 2.1 Type scale (audience & admin)
 
@@ -139,7 +138,7 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 ### 4.1 Audience (phones, anonymous)
 
 - Background cream 50, text ink 900; max content width `640px`, centered.
-- Hero: flyer-inspired composition — navy wordmark, gold script event name, date/venue meta
+- Hero: flyer-inspired composition — navy wordmark, gold event name, date/venue meta
   in red 600 / navy 800; `--gradient-hero` wash behind.
 - Reading-first: lyrics and program text use `--text-lg`+; tap targets ≥ 44px.
 - Quiet chrome: no app bar noise; sticky mini-header only when scrolled (program, lyrics).
@@ -164,16 +163,17 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 - QR codes on display: minimum 30vh square, gold frame (`--glow-gold`), caption in
   `--display-meta`.
 
-### 4.4 Testimony (standalone DLCF Lugbe product, light)
+### 4.4 DLCF Lugbe (public landing + Testimony, light)
 
-A deliberately separate system for the standalone **Testimony** product
-(`/testimony`, admin at `/testimony/admin`), branded for **DLCF Lugbe**. The
-church logo is the only color on the page; everything else is ink on white.
+A light editorial system for the **DLCF Lugbe** public website (`/`) and the
+standalone **Testimony** product (`/testimony`, admin at `/testimony/admin`).
+The church logo (`public/dlcflogo.jpeg`) is the brand mark and the only color
+on the page; everything else is ink on white.
 
 - Background pure white `#FFF`, near-black text `#101014`; muted text
   `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream.
-- Type: Geist Sans for UI and body; **Instrument Serif** (regular + italic) for
-  the hero and display headings. No SOR Playfair/script fonts.
+- Type: Geist Sans throughout for UI, body, and display headings. No serif or
+  script webfont faces.
 - Layout: single column, max width `560px`, `100dvh` with safe-area insets; the
   primary actions sit in thumb reach on mobile.
 - Motion: entrance reveals `--testimony-dur-enter` `--testimony-ease-out`;
@@ -230,7 +230,7 @@ church logo is the only color on the page; everything else is ink on white.
   custom properties inside CSS Modules (`*.module.css`, colocated with components).
 - Component variants are implemented once (prop-driven), reused across all three
   surfaces — audience, admin, and display — per the DRY architecture in `AGENTS.md`.
-- The flyer image itself (`public/`) is the only raster brand asset; all other branding
-  is type, tokens, and CSS gradients.
+- Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`) and the
+  event flyer (`public/`); all other branding is type, tokens, and CSS gradients.
 - Print styles (QR sheet, program) are part of the design: no shadows, black on white,
   page-break rules between QR cards.
