@@ -120,12 +120,7 @@ export default function Home() {
             className={styles.logo}
           />
 
-          <p className={styles.kicker}>
-            <span className={styles.kickerPart}>Campus Church Abuja ·</span>{" "}
-            <span className={styles.kickerPart}>
-              Home of Prayer Rain &amp; Push Sunday
-            </span>
-          </p>
+          <p className={styles.kicker}>Campus Church Abuja</p>
 
           <h1 className={styles.title}>
             <span className={styles.titleBrand}>{SITE_NAME}</span>
@@ -135,9 +130,8 @@ export default function Home() {
           </h1>
 
           <p className={styles.lead}>
-            We are preparing something amazing and exciting for you. A new home
-            for {SITE_NAME} — a campus church in Abuja, home of Prayer Rain and
-            Push Sunday — is taking shape.
+            Home of Prayer Rain &amp; Push Sunday — a new home for our church
+            family is on the way.
           </p>
         </section>
 
@@ -543,8 +537,7 @@ export default function Home() {
             Baze Church · DLCF Lugbe · DLCF Abuja
           </p>
 
-          <div className={styles.socialBlock}>
-            <p className={styles.socialLabel}>Follow us for updates</p>
+          <nav className={styles.socialBlock} aria-label="Social links">
             <ul className={styles.socialLinks}>
               {SOCIAL_LINKS.map((link) => {
                 const icon = SOCIAL_ICONS[link.platform];
@@ -571,7 +564,7 @@ export default function Home() {
                 );
               })}
             </ul>
-          </div>
+          </nav>
         </footer>
       </div>
     </main>
