@@ -164,11 +164,12 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 - QR codes on display: minimum 30vh square, gold frame (`--glow-gold`), caption in
   `--display-meta`.
 
-### 4.4 Testimony (standalone DLCF Lugbe product, light)
+### 4.4 DLCF Lugbe (public landing + Testimony, light)
 
-A deliberately separate system for the standalone **Testimony** product
-(`/testimony`, admin at `/testimony/admin`), branded for **DLCF Lugbe**. The
-church logo is the only color on the page; everything else is ink on white.
+A light editorial system for the **DLCF Lugbe** public website (`/`) and the
+standalone **Testimony** product (`/testimony`, admin at `/testimony/admin`).
+The church logo (`public/dlcflogo.jpeg`) is the brand mark and the only color
+on the page; everything else is ink on white.
 
 - Background pure white `#FFF`, near-black text `#101014`; muted text
   `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream.
@@ -230,7 +231,7 @@ church logo is the only color on the page; everything else is ink on white.
   custom properties inside CSS Modules (`*.module.css`, colocated with components).
 - Component variants are implemented once (prop-driven), reused across all three
   surfaces — audience, admin, and display — per the DRY architecture in `AGENTS.md`.
-- The flyer image itself (`public/`) is the only raster brand asset; all other branding
-  is type, tokens, and CSS gradients.
+- Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`) and the
+  event flyer (`public/`); all other branding is type, tokens, and CSS gradients.
 - Print styles (QR sheet, program) are part of the design: no shadows, black on white,
   page-break rules between QR cards.

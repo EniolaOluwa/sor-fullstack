@@ -5,9 +5,8 @@ import { db, sql } from "../db/client";
 import { liveState, type LiveState, type LiveMode } from "../db/schema";
 
 /**
- * Live projection state. Deliberately uncached: it is streamed to the audience
- * program page (and admin previews) over Server-Sent Events, with a polling
- * fallback at /api/live/[eventId].
+ * Live projection state. Deliberately uncached: admin screens read and update
+ * the current item or song directly.
  *
  * Every write is broadcast on the `live_state` Postgres channel so any server
  * instance can push the change to its connected clients.
