@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { instrumentSerif } from "@/features/testimony/fonts";
 import {
   SITE_ALTERNATE_NAMES,
   SITE_DESCRIPTION,
@@ -104,10 +103,7 @@ const SPARKLE_PATH =
 
 export default function Home() {
   return (
-    <main
-      className={`${styles.page} ${instrumentSerif.variable}`}
-      data-surface="dlcf"
-    >
+    <main className={styles.page} data-surface="dlcf">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

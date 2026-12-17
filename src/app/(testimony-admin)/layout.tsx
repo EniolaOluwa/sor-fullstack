@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { logout } from "@/features/auth/actions";
 import AdminNav from "@/features/testimony/AdminNav";
-import { instrumentSerif } from "@/features/testimony/fonts";
 import logo from "@/features/testimony/assets/dlcflogo.jpeg";
 import { getCurrentAdmin } from "@/server/auth/guards";
 import styles from "./layout.module.css";
@@ -36,10 +35,7 @@ export default async function TestimonyAdminLayout({
   }
 
   return (
-    <div
-      className={`${styles.shell} ${instrumentSerif.variable}`}
-      data-surface="testimony"
-    >
+    <div className={styles.shell} data-surface="testimony">
       <aside className={styles.sidebar}>
         <div className={styles.sidebarTop}>
           <Link href="/testimony/admin" className={styles.brand}>

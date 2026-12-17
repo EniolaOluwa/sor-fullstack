@@ -369,7 +369,7 @@
 }
 
 .successTitle {
-  font-family: var(--font-testimony-display);
+  font-family: var(--font-sans);
   font-size: var(--testimony-display);
   font-weight: 400;
   letter-spacing: var(--testimony-tracking-tight);
