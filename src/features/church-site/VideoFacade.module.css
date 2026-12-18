@@ -1,0 +1,130 @@
+.player {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--site-radius-media);
+  background-color: var(--color-dclm-950);
+  color: var(--site-on-dark);
+  box-shadow: var(--site-shadow-card);
+  cursor: pointer;
+  isolation: isolate;
+  --color-focus: var(--color-dclm-300);
+}
+
+.buttonReset {
+  padding: 0;
+  text-align: left;
+  font: inherit;
+}
+
+.media {
+  object-fit: cover;
+  object-position: 50% 45%;
+  transition: transform var(--site-dur-reveal) var(--site-ease-out);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    var(--site-image-overlay),
+    var(--site-video-tint);
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-6);
+}
+
+.badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--site-on-dark-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--site-badge-dark-bg);
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.playWrap {
+  display: flex;
+  align-self: center;
+  margin-block: auto;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--site-play-size);
+  height: var(--site-play-size);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-dclm-700);
+  box-shadow: var(--site-shadow-lift);
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    transform var(--dur-base) var(--site-ease-out);
+}
+
+.play svg {
+  margin-left: 0.2em;
+}
+
+.videoTitle {
+  max-width: 24ch;
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--site-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.player:hover .media,
+.player:focus-visible .media {
+  transform: scale(1.035);
+}
+
+.player:hover .play,
+.player:focus-visible .play {
+  background-color: var(--color-dclm-50);
+  transform: scale(1.06);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: var(--space-4);
+  }
+
+  .videoTitle {
+    font-size: var(--text-lg);
+  }
+}

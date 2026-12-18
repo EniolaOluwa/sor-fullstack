@@ -3,6 +3,7 @@ import { createInsertSchema, createUpdateSchema } from "drizzle-zod";
 import {
   events,
   liveState,
+  newsletterSubscribers,
   programItems,
   songs,
   testimonies,
@@ -117,3 +118,18 @@ export const videoTestimonyInputSchema = z.object({
     .refine((value) => !value.includes(".."), "Invalid video reference"),
   programId: testimonyProgramId,
 });
+
+/* Newsletter */
+
+const newsletterEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Please enter your email address.")
+  .max(254, "That email address is too long.")
+  .pipe(z.email("Please enter a valid email address."));
+
+export const newsletterSubscriberInsertSchema = createInsertSchema(
+  newsletterSubscribers,
+  { email: newsletterEmail },
+).pick({ email: true });

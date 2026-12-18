@@ -246,6 +246,24 @@ export const testimonyVisits = pgTable(
   ],
 );
 
+/**
+ * Public homepage newsletter signup. Only the normalized email address and
+ * signup time are stored — no IP or marketing profile. Managed exclusively by
+ * `src/server/services/newsletter.ts`; duplicates are collapsed by the unique
+ * constraint so repeated submissions stay idempotent.
+ */
+export const newsletterSubscribers = pgTable(
+  "newsletter_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("newsletter_subscribers_created_at_idx").on(t.createdAt)],
+);
+
 export const eventsRelations = relations(events, ({ many, one }) => ({
   programItems: many(programItems),
   songs: many(songs),
@@ -311,6 +329,8 @@ export type TestimonyProgram = typeof testimonyPrograms.$inferSelect;
 export type NewTestimonyProgram = typeof testimonyPrograms.$inferInsert;
 export type TestimonyVisit = typeof testimonyVisits.$inferSelect;
 export type NewTestimonyVisit = typeof testimonyVisits.$inferInsert;
+export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+export type NewNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;
 export type LiveMode = (typeof liveModeValues)[number];
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;

@@ -10,23 +10,32 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Sound of Revival — project guide
 
-Event companion app for the Baze University Chapel Thanksgiving Service concert.
-Three surfaces share one codebase:
+The codebase hosts three distinct products that share one Next.js app:
 
-- **Audience** (`src/app/(audience)/`) — public, mobile-first: order of program,
-  song lyrics reached by QR code, Instagram post gallery.
-- **Admin** (`src/app/(admin)/admin/`) — authenticated organizers: CRUD for program,
-  songs, posts; controls what is projected live.
-- **Display** (`src/app/(display)/display/`) — fullscreen 16:9 projection that follows
-  `live_state`; no chrome, no interaction.
-
-**Standalone product in the same app:** the **Testimony** product
-(`/testimony`, admin at `/testimony/admin`) is intentionally isolated — branded
-for **DLCF Lugbe**, its own light black-and-white design system
-(`design.md` §4.4), its own tables (`testimonies`, `testimony_programs`,
-`testimony_visits`), its own visit beacon (`/api/testimony/visit`), and its own
-admin chrome. It shares only the admin session/login. Do not couple it to
-`events`, the SOR surfaces, or the SOR analytics tables.
+- **DLCF Lugbe public website** (`src/app/(site)/`, `/` plus `/plan-a-visit`,
+  `/about`, `/ministries`, `/messages`, `/events`, `/giving`) — the photo-led church
+  site themed in DCLM blue (`design.md` §4.4). Homepage copy, links and bracketed
+  placeholder facts live in `src/lib/church-site.ts`; subpage copy lives in
+  `src/lib/church-pages.ts`; UI lives in `src/features/church-site/` (shared
+  header/footer/PageHero/PageCta/FaqList/VisitDetailsCard plus page bodies under
+  `pages/`). `src/lib/church-metadata.ts` builds per-page metadata and
+  WebPage/BreadcrumbList JSON-LD, applying the `churchSite.contentReady` `noindex`
+  guard to every page. Optional message/event arrays start empty and their sections
+  appear once populated. Homepage newsletter signups are stored in
+  `newsletter_subscribers` through `src/server/services/newsletter.ts` and the
+  public action in `src/features/church-site/actions.ts`.
+- **Sound of Revival surfaces** — event companion app for the Baze University Chapel
+  Thanksgiving Service concert. The Admin routes (`src/app/(admin)/admin/`) are
+  authenticated organizers' CRUD and live controls; the earlier Audience and Display
+  route groups were removed in the DLCF rebrand but their design system and data
+  model remain.
+- **Standalone Testimony product** (`/testimony`, admin at `/testimony/admin`) is
+  intentionally isolated — branded for **DLCF Lugbe**, its own light black-and-white
+  design system (`design.md` §4.5), its own tables (`testimonies`,
+  `testimony_programs`, `testimony_visits`), its own visit beacon
+  (`/api/testimony/visit`), and its own admin chrome. It shares only the admin
+  session/login. Do not couple it to `events`, the SOR surfaces, the public homepage
+  chrome, or the SOR analytics tables.
 
 ## Commands
 
@@ -48,14 +57,15 @@ see `.yarnrc.yml`). Do not introduce npm/pnpm lockfiles.
 ```
 src/
   proxy.ts                     # optimistic /admin redirect only — not the security boundary
-  app/(audience|admin|display)/# route groups per surface; api/ for route handlers
+  app/(site|testimony|testimony-admin)/# DLCF Lugbe website + Testimony route groups
+  app/(admin)/admin/           # Sound of Revival admin routes
   server/                      # 'server-only' — the ONLY place that touches the DB
     db/schema.ts               # single source of truth: tables, types, relations
     services/*.ts              # all queries and mutations live here
     auth/                      # session (iron-session), requireAdmin(), password hashing
-  components/ui/               # prop-driven primitives reused by all three surfaces
-  features/*/                  # feature components and hooks
-  lib/                         # pure helpers (urls, instagram parsing, formatting)
+  components/ui/               # prop-driven primitives reused by the SOR surfaces
+  features/*/                  # feature components and hooks (church-site, testimony, …)
+  lib/                         # pure helpers, site config, church-site content
   styles/tokens.css            # the only place raw design values exist
 ```
 
@@ -63,8 +73,11 @@ Hard rules:
 
 - Never query the DB outside `src/server/services` — pages, actions, and route handlers
   call services.
-- Every mutation is a Server Function guarded by `requireAdmin()`; actions live next to
-  their feature and delegate to a service. Public pages are read-only.
+- Admin mutations are Server Functions guarded by `requireAdmin()`; actions live next
+  to their feature and delegate to a service. Public pages are read-only. Only two
+  public writers exist, both schema-validated, honeypot-guarded and IP-rate-limited:
+  Testimony submissions (`features/testimony/actions.ts`) and the homepage newsletter
+  (`features/church-site/actions.ts`).
 - Zod schemas are derived from the Drizzle schema (`drizzle-zod`) — do not hand-write
   duplicate validators.
 - Reuse `components/ui` primitives and the `useLiveState()` hook; do not fork styles or

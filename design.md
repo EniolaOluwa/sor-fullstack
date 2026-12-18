@@ -1,8 +1,9 @@
 # Sound of Revival — Design System
 
 Design language for the Baze University Chapel event companion app ("Sound of Revival",
-Thanksgiving Service concert). This document is the single source of truth for visual
-design. Implementation tokens live in `src/styles/tokens.css` and must mirror this file.
+Thanksgiving Service concert), plus the DLCF Lugbe public website (§4.4) and standalone
+Testimony product (§4.5). This document is the single source of truth for visual design.
+Implementation tokens live in `src/styles/tokens.css` and must mirror this file.
 **No raw color, size, or timing values belong anywhere else in the codebase.**
 
 ---
@@ -68,8 +69,10 @@ Semantic aliases (used in components, never the raw scale):
 | UI / body | **Geist Sans** | All interface text, landing page, audience reading text |
 | Mono | **Geist Mono** | Slugs, QR codes, IDs, admin metadata |
 
-Only Geist Sans and Geist Mono are loaded via `next/font`; no serif or script webfont
-faces are used.
+Geist Sans and Geist Mono are the only typefaces used by the SOR, Admin and Testimony
+surfaces. The DLCF Lugbe public website adds **Montserrat** (variable, loaded via
+`next/font`) for display headings, navigation and buttons; its body copy stays Geist
+Sans. No serif or script webfont faces are used anywhere.
 
 ### 2.1 Type scale (audience & admin)
 
@@ -163,15 +166,140 @@ Letter-spacing: display headings `-0.01em`; small caps labels `0.08em` uppercase
 - QR codes on display: minimum 30vh square, gold frame (`--glow-gold`), caption in
   `--display-meta`.
 
-### 4.4 DLCF Lugbe (public landing + Testimony, light)
+### 4.4 DLCF Lugbe public website (DCLM blue, photo-led)
 
-A light editorial system for the **DLCF Lugbe** public website (`/`) and the
-standalone **Testimony** product (`/testimony`, admin at `/testimony/admin`).
-The church logo (`public/dlcflogo.jpeg`) is the brand mark and the only color
-on the page; everything else is ink on white.
+The public website is a full-length, photo-led church site (`/`) plus six static subpages
+(`/plan-a-visit`, `/about`, `/ministries`, `/messages`, `/events`, `/giving`). The
+homepage's section rhythm and interactions follow Mercy Church NW: transparent-to-solid
+header, full-bleed hero, scrolling ticker, visit details and photo strip, latest-message
+facade, invitation collage, dark events band, three ministry cards, newsletter panel and
+deep footer. The theme is DCLM blue rather than Mercy's red and cream. Tokens are scoped
+to `data-surface="dlcf-site"` in `tokens.css`; this system is intentionally separate from
+`data-surface="testimony"` (§4.5).
+
+**Palette**
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `--color-dclm-50` | `#F0F7FE` | Pale section tint, icon chips |
+| `--color-dclm-100` | `#DDEEFC` | Washes, success text on dark |
+| `--color-dclm-200` | `#B8DCF8` | Soft text/dividers on dark surfaces |
+| `--color-dclm-300` | `#8AC5F2` | Eyebrows and focus on dark surfaces |
+| `--color-dclm-400` | `#5BAAEB` | Decorative highlights, bullets |
+| `--color-dclm-500` | `#338FE0` | DCLM's exact primary blue — large accents, ticker, graphics |
+| `--color-dclm-600` | `#1D72C2` | Accessible action blue — CTAs, links, form focus |
+| `--color-dclm-700` | `#165B9C` | Hover and pressed states |
+| `--color-dclm-900` | `#0B2A4A` | Deep panels, events band |
+| `--color-dclm-950` | `#071B30` | Hero scrim, footer, body ink |
+| `--color-mist-50` | `#F5F9FD` | Cool off-white page background |
+| `--color-surface` | `#FFFFFF` | Cards, ticker, light panels |
+| `--color-text-muted` | `#4F6274` | Secondary copy on light surfaces |
+| `--color-danger` | `#B42318` | Validation errors only — never brand decoration |
+
+**Contrast rules**
+
+- `#338FE0` on white is 3.42:1: use it only for large display text (≥ 24px regular or
+  ≥ 18.66px bold) and non-text accents. Never set body copy or small button labels in it.
+- `#1D72C2` carries interactive blue: white on it (and it on white) is 4.95:1 at any size.
+- On deep navy, use white or `dclm-200`/`dclm-300`; focus rings switch to `dclm-300`.
+- DCLM red is not part of the site theme. Red appears only for form-error text (using
+  `--site-danger-on-dark` over the blue newsletter panel).
+
+**Typography**
+
+- Montserrat (`--font-display`) for uppercase display headings, nav labels, eyebrow
+  labels and buttons; mix 800 bold and 300 light phrases in a single statement.
+- Geist Sans (`--font-sans`) for paragraphs, form fields and footer metadata. Geist Mono
+  is reserved for admin metadata and is not used on this surface.
+- Fluid display sizes live in `--site-display-xl/lg/md`; body leads use `--site-lead`.
+  Display tracking is tight (`--site-tracking-display: -0.03em`), small caps labels use
+  `--site-tracking-label: 0.18em`.
+
+**Layout, shape and colour rhythm**
+
+- Content width `--site-max: 1440px`, gutters `--site-gutter: clamp(1.25rem, 4vw, 4rem)`
+  and section padding `--site-section-y: clamp(4.5rem, 9vw, 8rem)`.
+- Alternate white, mist, pale-blue, deep-navy and white sections: hero (navy photo) →
+  ticker (white) → visit (mist) → messages (pale blue) → invitation (white) → events
+  (navy gradient) → ministries (mist) → newsletter panel (blue gradient on white) →
+  footer (navy).
+- Media radii are 24–36px (`--site-radius-card/media/panel`), with an arched top crop in
+  the visit strip. Card and panel shadows use blue-navy tints, never pure black.
+- Actions are pill CTAs with a paired circular arrow. The header and dark bands use solid
+  blue/white pills; secondary actions use outlined or inline variants.
+
+**Subpage system**
+
+- Every subpage opens on a compact dark `PageHero` so the shared transparent header
+  behaves exactly as it does on the homepage. Photo-backed heroes reuse a scrim; the
+  Messages and Giving heroes use the navy gradient with concentric decorative rings
+  instead of a photo. Hero height is `--site-page-hero-min-h` (mobile:
+  `--site-page-hero-min-h-mobile`).
+- Shared subpage primitives live in `features/church-site/pages/subpage.module.css`:
+  white / mist / pale-blue / navy sections, container, eyebrow, two-tone display title and
+  body lead. Each page ends with a `PageCta` navy panel: one white pill primary action and
+  one `inlineLight` secondary action.
+- Page compositions:
+  - **Plan a Visit** — three numbered expect cards, shared `VisitDetailsCard`, and a
+    sticky heading beside the native-disclosure `FaqList`.
+  - **About** — split narrative with badge-overlaid photo, four value cards, and a split
+    “Part of something bigger” section linking to DCLM.
+  - **Ministries** — intro header, alternating spotlight rows anchored at
+    `#prayer-rain`, `#push-sunday`, and `#testimony` with scroll margins, then three
+    resource cards.
+  - **Messages** — featured `VideoFacade`, an archive grid that renders only when
+    entries exist, and three DCLM teaching resource cards.
+  - **Events** — two recurring-gathering cards with meta rows, an upcoming-event list
+    that falls back to a designed empty state with social/visit actions.
+  - **Giving** — three ways-to-give cards, a scripture pull-quote card, and a contact
+    help panel. Bank details stay bracketed placeholders until confirmed.
+- Header active states use path matching: current top-level links get
+  `aria-current="page"` plus a 2px underline; active dropdown groups highlight their
+  button; active dropdown/mobile items get a tinted or blue label. Internal links use
+  Next `<Link>`; only genuine external destinations open in a new tab.
+- Page copy lives in `src/lib/church-pages.ts`; metadata and WebPage/BreadcrumbList
+  structured data are built by `src/lib/church-metadata.ts`, applying the same canonical,
+  Open Graph and `contentReady` noindex guard to every page. `messages.archive.items` and
+  `events.upcoming.items` start empty — their grids appear once real entries are added.
+  Never invent sermons, events, leaders or bank details.
+
+**Motion and interaction**
+
+- Header is transparent over the hero and switches to translucent white with blur after
+  32px of scroll; the open mobile menu is opaque (backdrop-filter would otherwise become
+  the containing block for its fixed panel).
+- The ticker loops continuously; section blocks reveal on scroll only when they begin
+  below the fold; cards lift and zoom their imagery on hover; the video poster is
+  click-to-play.
+- All reveals, ticker motion and hover transforms collapse under
+  `prefers-reduced-motion: reduce`; content is visible without JavaScript.
+
+**Content, imagery and forms**
+
+- Homepage copy, links, placeholder facts and image paths live in
+  `src/lib/church-site.ts`; subpage content lives in `src/lib/church-pages.ts`. Unknown
+  church facts are square-bracket placeholders (`[Add ...]`). While `contentReady` is
+  false every public page emits `noindex` and omits unverified details from structured
+  data.
+- Photography is self-hosted in `public/site/` with credits in `public/site/CREDITS.md`.
+  Current files are licensed stock placeholders, not photos of DLCF Lugbe — replace them
+  with real church photography before launch.
+- Newsletter signups post to the `newsletter_subscribers` table through
+  `src/server/services/newsletter.ts`. Only the normalized email and timestamp are
+  stored. The public server action is the documented exception to admin-only mutations
+  and is protected by a honeypot, a timing trap, validation and the in-memory IP limiter.
+
+### 4.5 DLCF Lugbe Testimony (standalone, light monochrome)
+
+A light editorial system for the standalone **Testimony** product (`/testimony`, admin at
+`/testimony/admin`). It shares no chrome, colour tokens, analytics or tables with the
+public website or the SOR surfaces. The church logo (`public/dlcflogo.jpeg`) is the brand
+mark and the only colour on the page; everything else is ink on white. Tokens live under
+`data-surface="testimony"`.
 
 - Background pure white `#FFF`, near-black text `#101014`; muted text
-  `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream.
+  `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream and no DCLM
+  blue.
 - Type: Geist Sans throughout for UI, body, and display headings. No serif or
   script webfont faces.
 - Layout: single column, max width `560px`, `100dvh` with safe-area insets; the
@@ -190,7 +318,7 @@ on the page; everything else is ink on white.
 - Buttons are solid ink with white text; secondary actions are 1px ink outlines.
   Cards use `--shadow-card` on white with hairline borders.
 - Admin (same surface, denser scale): left sidebar with the DLCF mark, ink
-  active nav pills, serif page titles/stat numbers, date-range pills and tabs.
+  active nav pills, Geist page titles/stat numbers, date-range pills and tabs.
   Programs (e.g. Sunday Service) are managed from the dashboard; the public
   form requires selecting one of the active programs.
 
@@ -209,8 +337,16 @@ on the page; everything else is ink on white.
 | `PostCard` | Media frame at 4:5 (gallery) or 16:9 (projection), object-fit cover, caption below, event wordmark footer. One component serves both surfaces via `variant` prop. |
 | `QrCard` | White card, QR at ≥ 256px, song title, "Scan to sing along". Print variant: pure black on white, no shadows. |
 | `Field` | Label above, input `--radius-md`, navy 800 focus ring. Error text red 600 with icon. |
-| `EmptyState` | Centered, display-serif headline, muted body, single action. Used by all list pages. |
+| `EmptyState` | Centered, display headline, muted body, single action. Used by all list pages. |
 | `Table` | Admin only. Sticky header, zebra tint cream 100, row actions right-aligned. |
+| `CtaLink` | DLCF public website action. A pill label paired with a circular arrow. Tones: solid blue, white (dark bands), outline, inline link. `#1D72C2` action fill, blue-tinted shadow, arrow nudges on hover. |
+| `VideoFacade` | 16:9 poster with badge, centred play disc and title. With a YouTube id, click swaps in a `youtube-nocookie` iframe; without one it links to the configured message destination. |
+| `NewsletterForm` | Pill email field on a white/blue panel. Controlled input keeps the address on error and clears on success; pending spinner, `aria-live` status, honeypot + timing field. |
+| `SiteHeader` | Fixed header, transparent over the hero and white after 32px. Desktop dropdown groups + pill CTA; mobile header CTA + full-height opaque drawer. Active page gets `aria-current="page"` and an underline; active groups highlight their button and child links. |
+| `PageHero` | Compact dark subpage hero (`id="top"`): photo with scrim or navy gradient with concentric rings, eyebrow, two-tone uppercase h1 and lead. Gives the fixed header a dark surface on every route. |
+| `PageCta` | Reusable closing navy-gradient panel. One primary `light` pill + optional `inlineLight` secondary action, with glow and ring decoration. |
+| `FaqList` | Native `<details name="page-faq">` disclosures; first question open by default, plus icon rotates to an × when open. No client JavaScript. |
+| `VisitDetailsCard` | Shared white time/location card with icon chips, placeholder styling and Google/Apple Maps pills. Used on the homepage and Plan a Visit. |
 
 ---
 
@@ -221,6 +357,12 @@ on the page; everything else is ink on white.
 - State never relies on color alone (program items, form errors, live indicators).
 - `prefers-reduced-motion` collapses all transitions to simple opacity.
 - Display surface uses no text below `--display-meta`; audience body text ≥ 16px.
+- DLCF public website: `#338FE0` is for large text and graphics only; interactive text
+  and small labels use `#1D72C2` or deeper. Focus rings are `#338FE0` on light surfaces
+  and `#8AC5F2` on navy. Ticker copy is decorative (`aria-hidden`), and newsletter status
+  messages are announced through a polite live region. Subpage navigation marks the
+  current page with `aria-current`; the FAQ uses native disclosures so keyboard users get
+  standard expand/collapse behaviour.
 
 ---
 
@@ -228,9 +370,13 @@ on the page; everything else is ink on white.
 
 - Tokens live in `src/styles/tokens.css`, imported by `globals.css`; consumed as CSS
   custom properties inside CSS Modules (`*.module.css`, colocated with components).
-- Component variants are implemented once (prop-driven), reused across all three
+- Component variants are implemented once (prop-driven), reused across all SOR
   surfaces — audience, admin, and display — per the DRY architecture in `AGENTS.md`.
-- Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`) and the
-  event flyer (`public/`); all other branding is type, tokens, and CSS gradients.
+  The DLCF public website and Testimony keep their own isolated component sets
+  (`src/features/church-site/` and `src/features/testimony/`).
+- Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`), the event
+  flyer (`public/`), and the placeholder public-website photography (`public/site/`,
+  credited in `public/site/CREDITS.md`). Everything else is type, tokens, and CSS
+  gradients.
 - Print styles (QR sheet, program) are part of the design: no shadows, black on white,
   page-break rules between QR cards.
