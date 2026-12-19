@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { PageHeroContent } from "@/lib/church-pages";
+import type { PageHeroContent } from "@/lib/website/schema";
 import styles from "./PageHero.module.css";
 
 type PageHeroProps = {

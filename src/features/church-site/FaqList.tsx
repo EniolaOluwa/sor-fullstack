@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { FaqItem } from "@/lib/church-pages";
+import type { FaqItem } from "@/lib/website/schema";
 import styles from "./FaqList.module.css";
 
 type FaqListProps = {

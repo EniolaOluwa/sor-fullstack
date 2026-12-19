@@ -1,20 +1,23 @@
 import Image from "next/image";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent, SiteSettings } from "@/lib/website/schema";
 import Reveal from "./Reveal";
 import VisitDetailsCard from "./VisitDetailsCard";
 import styles from "./VisitSection.module.css";
 
-const { visit } = churchSite;
+type VisitSectionProps = {
+  visit: HomeContent["visit"];
+  contact: SiteSettings["contact"];
+};
 
-const highlightIndex = visit.title.indexOf(visit.highlight);
-const titleBefore =
-  highlightIndex >= 0 ? visit.title.slice(0, highlightIndex) : visit.title;
-const titleAfter =
-  highlightIndex >= 0
-    ? visit.title.slice(highlightIndex + visit.highlight.length)
-    : "";
+export default function VisitSection({ visit, contact }: VisitSectionProps) {
+  const highlightIndex = visit.title.indexOf(visit.highlight);
+  const titleBefore =
+    highlightIndex >= 0 ? visit.title.slice(0, highlightIndex) : visit.title;
+  const titleAfter =
+    highlightIndex >= 0
+      ? visit.title.slice(highlightIndex + visit.highlight.length)
+      : "";
 
-export default function VisitSection() {
   return (
     <section id="visit" className={styles.section} aria-labelledby="visit-title">
       <div className={styles.container}>
@@ -33,7 +36,10 @@ export default function VisitSection() {
 
             <div className={styles.infoColumn}>
               <p className={styles.body}>{visit.body}</p>
-              <VisitDetailsCard />
+              <VisitDetailsCard
+                contact={contact}
+                detailsLabel={visit.detailsLabel}
+              />
             </div>
           </div>
         </Reveal>
@@ -41,7 +47,7 @@ export default function VisitSection() {
         <Reveal>
           <div className={styles.gallery}>
             {visit.gallery.map((image, index) => (
-              <figure key={image.src} className={styles.figure}>
+              <figure key={`${image.src}-${index}`} className={styles.figure}>
                 <Image
                   src={image.src}
                   alt={image.alt}

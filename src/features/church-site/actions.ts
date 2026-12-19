@@ -1,10 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
-import { churchSite } from "@/lib/church-site";
 import { clientIpFromHeaders } from "@/server/geo";
 import { takeRateLimitToken } from "@/server/rate-limit";
 import { subscribeToNewsletter } from "@/server/services/newsletter";
+import { getSiteSettings } from "@/server/services/website-content";
 import { newsletterSubscriberInsertSchema } from "@/server/validation";
 
 /**
@@ -21,12 +21,12 @@ export type NewsletterFormState = {
   message: string;
 };
 
-const { newsletter } = churchSite;
-
 export async function subscribeToNewsletterAction(
   _prevState: NewsletterFormState,
   formData: FormData,
 ): Promise<NewsletterFormState> {
+  const { newsletter } = await getSiteSettings();
+
   // Honeypot — real visitors never fill this. Bots get a plausible success.
   const website = formData.get("website");
   if (typeof website === "string" && website.trim() !== "") {

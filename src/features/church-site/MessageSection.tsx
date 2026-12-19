@@ -1,12 +1,14 @@
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import Reveal from "./Reveal";
 import VideoFacade from "./VideoFacade";
 import styles from "./MessageSection.module.css";
 
-const { message } = churchSite;
+type MessageSectionProps = {
+  message: HomeContent["message"];
+};
 
-export default function MessageSection() {
+export default function MessageSection({ message }: MessageSectionProps) {
   return (
     <section
       id="messages"
@@ -32,8 +34,8 @@ export default function MessageSection() {
                 videoId={message.video.youtubeId}
                 eyebrow={message.video.eyebrow}
                 title={message.video.title}
-                poster={message.video.poster}
-                posterAlt={message.video.posterAlt}
+                poster={message.video.poster.src}
+                posterAlt={message.video.poster.alt}
                 watchUrl={message.video.watchUrl}
               />
             </div>

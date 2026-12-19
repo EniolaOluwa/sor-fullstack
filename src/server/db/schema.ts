@@ -19,8 +19,15 @@ import {
  * are derived from this file — never hand-write duplicates.
  */
 
+import type { WebsiteDocContent } from "../../lib/website/schema";
+
 export const liveModeValues = ["idle", "program", "song", "qr"] as const;
 export const liveModeEnum = pgEnum("live_mode", liveModeValues);
+
+export const cmsRoleValues = ["owner", "editor"] as const;
+export const cmsRoleEnum = pgEnum("cms_role", cmsRoleValues);
+
+export type CmsRole = (typeof cmsRoleValues)[number];
 
 export const testimonyKindValues = ["text", "video"] as const;
 export const testimonyKindEnum = pgEnum("testimony_kind", testimonyKindValues);
@@ -264,6 +271,83 @@ export const newsletterSubscribers = pgTable(
   (t) => [index("newsletter_subscribers_created_at_idx").on(t.createdAt)],
 );
 
+/*
+ * Website CMS — intentionally separate from the Sound of Revival `users` table
+ * and cookie. Content documents are JSON validated against the Zod contracts in
+ * `src/lib/website/schema.ts`.
+ */
+export const cmsUsers = pgTable("cms_users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: cmsRoleEnum("role").notNull().default("editor"),
+  isActive: boolean("is_active").notNull().default(true),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const websiteContent = pgTable("website_content", {
+  key: text("key").primaryKey(),
+  content: jsonb("content").$type<WebsiteDocContent>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedBy: uuid("updated_by").references(() => cmsUsers.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const websiteRevisions = pgTable(
+  "website_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pageKey: text("page_key")
+      .notNull()
+      .references(() => websiteContent.key, { onDelete: "cascade" }),
+    content: jsonb("content").$type<WebsiteDocContent>().notNull(),
+    createdBy: uuid("created_by").references(() => cmsUsers.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("website_revisions_page_created_idx").on(t.pageKey, t.createdAt),
+  ],
+);
+
+export const websiteMedia = pgTable(
+  "website_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    publicId: text("public_id").notNull().unique(),
+    secureUrl: text("secure_url").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    format: text("format").notNull(),
+    bytes: integer("bytes").notNull(),
+    alt: text("alt").notNull().default(""),
+    folder: text("folder").notNull(),
+    createdBy: uuid("created_by").references(() => cmsUsers.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("website_media_created_at_idx").on(t.createdAt)],
+);
+
 export const eventsRelations = relations(events, ({ many, one }) => ({
   programItems: many(programItems),
   songs: many(songs),
@@ -331,6 +415,12 @@ export type TestimonyVisit = typeof testimonyVisits.$inferSelect;
 export type NewTestimonyVisit = typeof testimonyVisits.$inferInsert;
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type NewNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;
+export type CmsUser = typeof cmsUsers.$inferSelect;
+export type NewCmsUser = typeof cmsUsers.$inferInsert;
+export type WebsiteContentRow = typeof websiteContent.$inferSelect;
+export type WebsiteRevision = typeof websiteRevisions.$inferSelect;
+export type WebsiteMedia = typeof websiteMedia.$inferSelect;
+export type NewWebsiteMedia = typeof websiteMedia.$inferInsert;
 export type LiveMode = (typeof liveModeValues)[number];
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;

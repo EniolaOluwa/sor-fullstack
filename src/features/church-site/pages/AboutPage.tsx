@@ -4,11 +4,9 @@ import CtaLink from "@/features/church-site/CtaLink";
 import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
-import { aboutPage } from "@/lib/church-pages";
+import type { AboutPageContent } from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./AboutPage.module.css";
-
-const { hero, who, values, dclm, cta } = aboutPage;
 
 const VALUE_ICONS = {
   word: BookOpen,
@@ -17,7 +15,13 @@ const VALUE_ICONS = {
   community: Users,
 } as const;
 
-export default function AboutPage() {
+type AboutPageProps = {
+  content: AboutPageContent;
+};
+
+export default function AboutPage({ content }: AboutPageProps) {
+  const { hero, who, values, dclm, cta } = content;
+
   return (
     <main id="main-content">
       <PageHero content={hero} />

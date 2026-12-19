@@ -1,12 +1,14 @@
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import styles from "./Hero.module.css";
 
-const { hero } = churchSite;
+type HeroProps = {
+  hero: HomeContent["hero"];
+};
 
-export default function Hero() {
+export default function Hero({ hero }: HeroProps) {
   return (
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.media}>

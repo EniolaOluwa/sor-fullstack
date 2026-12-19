@@ -336,6 +336,46 @@
 }
 
 /*
+ * Website CMS — utilitarian editorial workspace. Separate from the public site
+ * and Testimony surfaces; canvas + dark sidebar + cobalt actions (design.md §4.6).
+ */
+[data-surface="cms"] {
+  color-scheme: light;
+  --color-bg: #f2f5f9;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7f9fc;
+  --color-text: #111827;
+  --color-text-muted: #5b6779;
+  --color-border: rgb(17 24 39 / 0.1);
+  --color-border-strong: rgb(17 24 39 / 0.24);
+  --color-primary: var(--color-dclm-700);
+  --color-primary-hover: var(--color-dclm-800);
+  --color-link: var(--color-dclm-700);
+  --color-danger: #b42318;
+  --color-success: #1f7a4d;
+  --color-focus: var(--color-dclm-500);
+
+  --cms-sidebar-bg: var(--color-dclm-950);
+  --cms-sidebar-text: #ffffff;
+  --cms-sidebar-muted: rgb(255 255 255 / 0.68);
+  --cms-sidebar-border: rgb(255 255 255 / 0.14);
+  --cms-sidebar-hover: rgb(255 255 255 / 0.1);
+  --cms-sidebar-active: var(--color-dclm-600);
+  --cms-sidebar-width: 256px;
+  --cms-topbar-bg: rgb(255 255 255 / 0.92);
+  --cms-danger-soft: rgb(180 35 24 / 0.08);
+  --cms-success-soft: rgb(31 122 77 / 0.1);
+  --cms-warning-soft: #fff4e5;
+  --cms-warning-text: #8a4b0f;
+  --cms-shadow-card:
+    0 1px 2px rgb(17 24 39 / 0.05), 0 8px 24px -16px rgb(17 24 39 / 0.18);
+  --cms-shadow-modal: 0 24px 80px -24px rgb(17 24 39 / 0.45);
+  --cms-image-bg: #e7edf4;
+  --cms-overlay: rgb(11 27 48 / 0.55);
+  --cms-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
  * Immersive capture chrome — the full-screen recording/review view. Dark, like
  * a native camera UI; the review sheet nested inside it switches back to the
  * light testimony surface.

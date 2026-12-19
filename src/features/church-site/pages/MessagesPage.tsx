@@ -5,15 +5,18 @@ import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
 import VideoFacade from "@/features/church-site/VideoFacade";
-import { messagesPage } from "@/lib/church-pages";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent, MessagesPageContent } from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./MessagesPage.module.css";
 
-const { message } = churchSite;
-const { hero, featured, archive, resources, cta } = messagesPage;
+type MessagesPageProps = {
+  content: MessagesPageContent;
+  video: HomeContent["message"]["video"];
+};
 
-export default function MessagesPage() {
+export default function MessagesPage({ content, video }: MessagesPageProps) {
+  const { hero, featured, archive, resources, cta } = content;
+
   return (
     <main id="main-content">
       <PageHero content={hero} />
@@ -45,11 +48,11 @@ export default function MessagesPage() {
           <Reveal>
             <div className={styles.playerWrap}>
               <VideoFacade
-                videoId={message.video.youtubeId}
+                videoId={video.youtubeId}
                 eyebrow={featured.eyebrow}
-                title={message.video.title}
-                poster={message.video.poster}
-                posterAlt={message.video.posterAlt}
+                title={video.title}
+                poster={video.poster.src}
+                posterAlt={video.poster.alt}
                 watchUrl={featured.watchUrl}
               />
             </div>

@@ -5,10 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { churchSite, type NavLinkItem } from "@/lib/church-site";
+import {
+  SITE_HEADER_CTA,
+  SITE_LOGO_PATH,
+  SITE_NAV,
+  type NavLinkItem,
+} from "@/lib/website/nav";
 import styles from "./SiteHeader.module.css";
 
-const { brand, nav, headerCta } = churchSite;
+const nav = SITE_NAV;
+const headerCta = SITE_HEADER_CTA;
+
+type SiteHeaderProps = {
+  brand: {
+    wordmarkLead: string;
+    wordmarkTail: string;
+    eyebrow: string;
+  };
+};
 
 function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
@@ -25,7 +39,7 @@ function isGroupActive(pathname: string, links: NavLinkItem[]): boolean {
   return links.some((link) => matchesRoute(pathname, link.href));
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ brand }: SiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -105,7 +119,7 @@ export default function SiteHeader() {
         <Link href="/" className={styles.brand} onClick={closeAll}>
           <span className={styles.brandMark}>
             <Image
-              src={brand.logo}
+              src={SITE_LOGO_PATH}
               alt=""
               width={48}
               height={48}

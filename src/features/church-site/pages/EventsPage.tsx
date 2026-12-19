@@ -4,20 +4,26 @@ import CtaLink from "@/features/church-site/CtaLink";
 import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
-import { eventsPage } from "@/lib/church-pages";
-import { churchSite, isPlaceholder } from "@/lib/church-site";
+import { isPlaceholder } from "@/lib/website/placeholders";
+import type {
+  EventsPageContent,
+  SiteSettings,
+} from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./EventsPage.module.css";
 
-const { contact } = churchSite;
-const { hero, recurring, upcoming, cta } = eventsPage;
+type EventsPageProps = {
+  content: EventsPageContent;
+  contact: SiteSettings["contact"];
+};
 
-const addressLine = contact.addressLines.join(", ");
-const addressIsPlaceholder = contact.addressLines.some((line) =>
-  isPlaceholder(line),
-);
+export default function EventsPage({ content, contact }: EventsPageProps) {
+  const { hero, recurring, upcoming, cta } = content;
+  const addressLine = contact.addressLines.join(", ");
+  const addressIsPlaceholder = contact.addressLines.some((line) =>
+    isPlaceholder(line),
+  );
 
-export default function EventsPage() {
   return (
     <main id="main-content">
       <PageHero content={hero} />

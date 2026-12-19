@@ -1,10 +1,12 @@
-import { churchSite } from "@/lib/church-site";
 import styles from "./Ticker.module.css";
 
-const { phrase } = churchSite.ticker;
+type TickerProps = {
+  phrase: string;
+};
+
 const ITEMS = [0, 1, 2, 3, 4];
 
-export default function Ticker() {
+export default function Ticker({ phrase }: TickerProps) {
   return (
     <div className={styles.ticker} aria-hidden="true">
       <div className={styles.track}>

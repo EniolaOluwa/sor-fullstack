@@ -1,5 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import {
+  WEBSITE_IMAGE_FORMATS,
+  WEBSITE_IMAGE_MAX_BYTES,
+  WEBSITE_MEDIA_FOLDER,
+} from "@/lib/cms/constants";
 import { TESTIMONY_VIDEO_FOLDER } from "@/lib/testimony";
 
 /**
@@ -190,4 +195,131 @@ export function videoThumbnailUrl(
   if (!cloudName) return null;
 
   return `https://res.cloudinary.com/${cloudName}/video/upload/so_1,w_${width},h_${height},c_fill/${encodePublicId(publicId)}.jpg`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Website images                                                              */
+/* -------------------------------------------------------------------------- */
+
+export type ImageUploadSignature = {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  folder: string;
+  signature: string;
+};
+
+/** Short-lived signature for a signed direct image upload into our folder. */
+export function createImageUploadSignature(): ImageUploadSignature {
+  const { cloudName: imageCloudName, apiKey: imageApiKey } = requireConfig();
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = { folder: WEBSITE_MEDIA_FOLDER, timestamp };
+
+  return {
+    cloudName: imageCloudName,
+    apiKey: imageApiKey,
+    timestamp,
+    folder: WEBSITE_MEDIA_FOLDER,
+    signature: signParams(params),
+  };
+}
+
+export type CloudinaryImageResource = {
+  publicId: string;
+  secureUrl: string;
+  width: number;
+  height: number;
+  format: string;
+  bytes: number;
+  folder: string;
+};
+
+/**
+ * Reads an uploaded image from Cloudinary's Admin API (the source of truth).
+ * Returns null unless it is a valid image inside the website media folder.
+ */
+export async function getImageResource(
+  publicId: string,
+): Promise<CloudinaryImageResource | null> {
+  if (!publicId.startsWith(`${WEBSITE_MEDIA_FOLDER}/`)) return null;
+
+  try {
+    const { cloudName: imageCloudName } = requireConfig();
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${imageCloudName}/resources/image/upload/${encodePublicId(publicId)}`,
+      { headers: { Authorization: basicAuth() }, cache: "no-store" },
+    );
+
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as {
+      resource_type?: string;
+      public_id?: string;
+      secure_url?: string;
+      width?: number;
+      height?: number;
+      format?: string;
+      bytes?: number;
+      asset_folder?: string;
+      folder?: string;
+    };
+
+    if (
+      data.resource_type !== "image" ||
+      data.public_id !== publicId ||
+      !data.secure_url
+    ) {
+      return null;
+    }
+
+    const width = Number(data.width ?? 0);
+    const height = Number(data.height ?? 0);
+    const bytes = Number(data.bytes ?? 0);
+    const format = String(data.format ?? "").toLowerCase();
+
+    if (
+      width <= 0 ||
+      height <= 0 ||
+      bytes <= 0 ||
+      bytes > WEBSITE_IMAGE_MAX_BYTES ||
+      !WEBSITE_IMAGE_FORMATS.includes(format)
+    ) {
+      return null;
+    }
+
+    return {
+      publicId: data.public_id,
+      secureUrl: data.secure_url,
+      width,
+      height,
+      format,
+      bytes,
+      folder: data.asset_folder ?? data.folder ?? WEBSITE_MEDIA_FOLDER,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Best-effort removal of an image asset from Cloudinary. */
+export async function destroyImage(publicId: string): Promise<boolean> {
+  if (!publicId.startsWith(`${WEBSITE_MEDIA_FOLDER}/`)) return false;
+
+  try {
+    const { cloudName: imageCloudName } = requireConfig();
+    const url = new URL(
+      `https://api.cloudinary.com/v1_1/${imageCloudName}/resources/image/upload`,
+    );
+    url.searchParams.append("public_ids[]", publicId);
+
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: { Authorization: basicAuth() },
+      cache: "no-store",
+    });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
 }

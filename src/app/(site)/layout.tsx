@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Montserrat } from "next/font/google";
 import SiteFooter from "@/features/church-site/SiteFooter";
 import SiteHeader from "@/features/church-site/SiteHeader";
+import { getSiteSettings } from "@/server/services/website-content";
 import styles from "./layout.module.css";
 
 const montserrat = Montserrat({
@@ -10,7 +11,9 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const settings = await getSiteSettings();
+
   return (
     <div
       className={`${montserrat.variable} ${styles.shell}`}
@@ -19,9 +22,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <a className={styles.skip} href="#main-content">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader brand={settings.brand} />
       {children}
-      <SiteFooter />
+      <SiteFooter settings={settings} />
     </div>
   );
 }

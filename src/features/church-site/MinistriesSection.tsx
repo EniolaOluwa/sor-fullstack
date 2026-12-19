@@ -1,13 +1,18 @@
 import Image from "next/image";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import Reveal from "./Reveal";
 import styles from "./MinistriesSection.module.css";
 
-const { ministries } = churchSite;
+type MinistriesSectionProps = {
+  ministries: HomeContent["ministries"];
+};
+
 const CARD_POSITIONS = ["50% 46%", "50% 42%", "50% 24%"];
 
-export default function MinistriesSection() {
+export default function MinistriesSection({
+  ministries,
+}: MinistriesSectionProps) {
   return (
     <section
       id="ministries"
@@ -38,7 +43,10 @@ export default function MinistriesSection() {
                     fill
                     sizes="(max-width: 900px) 90vw, 30vw"
                     className={styles.image}
-                    style={{ objectPosition: CARD_POSITIONS[index] }}
+                    style={{
+                      objectPosition:
+                        CARD_POSITIONS[index] ?? "50% 45%",
+                    }}
                   />
                   <span className={styles.tag}>{card.tag}</span>
                 </div>

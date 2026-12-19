@@ -1,12 +1,16 @@
 import Image from "next/image";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import Reveal from "./Reveal";
 import styles from "./InvitationSection.module.css";
 
-const { invitation } = churchSite;
+type InvitationSectionProps = {
+  invitation: HomeContent["invitation"];
+};
 
-export default function InvitationSection() {
+export default function InvitationSection({
+  invitation,
+}: InvitationSectionProps) {
   return (
     <section
       id="about"

@@ -7,11 +7,10 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import { churchSite, isPlaceholder } from "@/lib/church-site";
-import type { SocialPlatform } from "@/lib/site";
+import { isPlaceholder } from "@/lib/website/placeholders";
+import { SITE_LOGO_PATH } from "@/lib/website/nav";
+import type { SiteSettings, SocialPlatform } from "@/lib/website/schema";
 import styles from "./SiteFooter.module.css";
-
-const { brand, contact, footer } = churchSite;
 
 const SOCIAL_ICONS: Record<SocialPlatform, { viewBox: string; path: string }> = {
   facebook: {
@@ -32,7 +31,13 @@ function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
-export default function SiteFooter() {
+type SiteFooterProps = {
+  settings: SiteSettings;
+};
+
+export default function SiteFooter({ settings }: SiteFooterProps) {
+  const { brand, contact, footer } = settings;
+
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
@@ -41,7 +46,7 @@ export default function SiteFooter() {
             <Link href="/" className={styles.brand}>
               <span className={styles.brandMark}>
                 <Image
-                  src={brand.logo}
+                  src={SITE_LOGO_PATH}
                   alt=""
                   width={48}
                   height={48}

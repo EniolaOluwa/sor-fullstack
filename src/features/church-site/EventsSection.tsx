@@ -1,12 +1,14 @@
 import { CalendarDays } from "lucide-react";
-import { churchSite } from "@/lib/church-site";
+import type { HomeContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import Reveal from "./Reveal";
 import styles from "./EventsSection.module.css";
 
-const { events } = churchSite;
+type EventsSectionProps = {
+  events: HomeContent["events"];
+};
 
-export default function EventsSection() {
+export default function EventsSection({ events }: EventsSectionProps) {
   return (
     <section
       id="events"

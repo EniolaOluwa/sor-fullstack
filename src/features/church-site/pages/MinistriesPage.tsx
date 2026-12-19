@@ -4,19 +4,23 @@ import CtaLink from "@/features/church-site/CtaLink";
 import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
-import { ministriesPage } from "@/lib/church-pages";
-import { isPlaceholder } from "@/lib/church-site";
+import { isPlaceholder } from "@/lib/website/placeholders";
+import type { MinistriesPageContent } from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./MinistriesPage.module.css";
-
-const { hero, intro, spotlights, beyond, cta } = ministriesPage;
 
 const DETAIL_ICONS = {
   clock: Clock,
   message: MessageCircle,
 } as const;
 
-export default function MinistriesPage() {
+type MinistriesPageProps = {
+  content: MinistriesPageContent;
+};
+
+export default function MinistriesPage({ content }: MinistriesPageProps) {
+  const { hero, intro, spotlights, beyond, cta } = content;
+
   return (
     <main id="main-content">
       <PageHero content={hero} />

@@ -1,11 +1,15 @@
-import { churchSite } from "@/lib/church-site";
+import type { SiteSettings } from "@/lib/website/schema";
 import NewsletterForm from "./NewsletterForm";
 import Reveal from "./Reveal";
 import styles from "./NewsletterSection.module.css";
 
-const { newsletter } = churchSite;
+type NewsletterSectionProps = {
+  newsletter: SiteSettings["newsletter"];
+};
 
-export default function NewsletterSection() {
+export default function NewsletterSection({
+  newsletter,
+}: NewsletterSectionProps) {
   return (
     <section
       id="newsletter"
@@ -26,7 +30,7 @@ export default function NewsletterSection() {
             </div>
 
             <div className={styles.formWrap}>
-              <NewsletterForm />
+              <NewsletterForm newsletter={newsletter} />
             </div>
           </div>
         </Reveal>

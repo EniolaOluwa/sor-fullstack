@@ -1,149 +1,25 @@
-import type { SiteImage, SiteLink } from "./church-site";
+import type {
+  AboutPageContent,
+  EventsPageContent,
+  GivingPageContent,
+  MessagesPageContent,
+  MinistriesPageContent,
+  PlanVisitPageContent,
+} from "./website/schema";
 
 /**
- * Content for the DLCF Lugbe subpages.
+ * Fallback defaults and CMS seed source for the DLCF Lugbe subpages.
  *
- * The same placeholder policy as the homepage applies: facts the church still
- * needs to confirm are wrapped in square brackets (`[Add ...]`). Optional
- * archive/event arrays start empty and their sections appear once items are
- * added. Nothing here should invent sermons, events, leaders or bank details.
+ * Live content is loaded from the `website_content` table; these objects seed
+ * the CMS and keep pages resilient if a document is missing. Image paths use
+ * `/site/*` here — the seed script replaces them with Cloudinary references.
  */
 
-export type PageMeta = {
-  /** Full document title, e.g. "Plan a Visit — DLCF Lugbe Region". */
-  title: string;
-  description: string;
-  /** Canonical path beginning with "/". */
-  path: string;
-  /** Short label used in breadcrumb structured data. */
-  crumb: string;
-};
-
-export type PageHeroContent = {
-  eyebrow: string;
-  titleLead: string;
-  titleTail: string;
-  body: string;
-  image?: SiteImage;
-  imagePosition?: string;
-};
-
-export type PageCtaContent = {
-  eyebrow: string;
-  titleLead: string;
-  titleTail: string;
-  body: string;
-  primary: SiteLink;
-  secondary?: SiteLink;
-};
-
-export type ExpectStep = {
-  icon: "welcome" | "worship" | "word";
-  title: string;
-  body: string;
-};
-
-export type FaqItem = {
-  question: string;
-  answer: string;
-};
-
-export type ValueItem = {
-  icon: "word" | "prayer" | "worship" | "community";
-  title: string;
-  body: string;
-};
-
-export type ResourceLink = SiteLink & {
-  description: string;
-};
-
-export type SpotlightDetailIcon = "clock" | "message";
-
-export type MinistrySpotlight = {
-  id: string;
-  index: string;
-  tag: string;
-  title: string;
-  lead: string;
-  paragraphs: string[];
-  detailIcon: SpotlightDetailIcon;
-  detailLabel: string;
-  detailValue: string;
-  image: SiteImage;
-  imagePosition?: string;
-  cta: SiteLink;
-};
-
-export type MessageItem = {
-  title: string;
-  speaker: string;
-  date: string;
-  watchUrl: string;
-  image: SiteImage;
-};
-
-export type RecurringGathering = {
-  title: string;
-  tag: string;
-  body: string;
-  when: string;
-  cta: SiteLink;
-  image: SiteImage;
-};
-
-export type EventItem = {
-  title: string;
-  date: string;
-  time?: string;
-  location: string;
-  description: string;
-  cta?: SiteLink;
-};
-
-export type GivingDetail = {
-  label: string;
-  value: string;
-};
-
-/* -------------------------------------------------------------------------- */
-/* Plan a Visit                                                                */
-/* -------------------------------------------------------------------------- */
-
-export type PlanVisitPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  expect: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    items: ExpectStep[];
-  };
-  details: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-  };
-  faq: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    contactPrompt: string;
-    items: FaqItem[];
-  };
-  cta: PageCtaContent;
-};
-
-export const planVisitPage: PlanVisitPageContent = {
+export const defaultPlanVisitPage: PlanVisitPageContent = {
   meta: {
     title: "Plan a Visit — DLCF Lugbe Region",
     description:
       "What to expect on your first Sunday at DLCF Lugbe Region in Abuja — service times, location, answers to common questions, and a warm welcome.",
-    path: "/plan-a-visit",
-    crumb: "Plan a Visit",
   },
   hero: {
     eyebrow: "Plan a Visit",
@@ -224,44 +100,11 @@ export const planVisitPage: PlanVisitPageContent = {
   },
 };
 
-/* -------------------------------------------------------------------------- */
-/* About                                                                       */
-/* -------------------------------------------------------------------------- */
-
-export type AboutPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  who: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    paragraphs: string[];
-    image: SiteImage;
-    badge: string;
-  };
-  values: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    items: ValueItem[];
-  };
-  dclm: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    paragraphs: string[];
-    cta: SiteLink;
-  };
-  cta: PageCtaContent;
-};
-
-export const aboutPage: AboutPageContent = {
+export const defaultAboutPage: AboutPageContent = {
   meta: {
     title: "About Us — DLCF Lugbe Region",
     description:
       "Meet DLCF Lugbe Region — a campus church in Abuja and home of Prayer Rain & Push Sunday, part of Deeper Life Bible Church.",
-    path: "/about",
-    crumb: "About Us",
   },
   hero: {
     eyebrow: "About Us",
@@ -335,37 +178,11 @@ export const aboutPage: AboutPageContent = {
   },
 };
 
-/* -------------------------------------------------------------------------- */
-/* Ministries                                                                  */
-/* -------------------------------------------------------------------------- */
-
-export type MinistriesPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  intro: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-  };
-  spotlights: MinistrySpotlight[];
-  beyond: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    links: ResourceLink[];
-  };
-  cta: PageCtaContent;
-};
-
-export const ministriesPage: MinistriesPageContent = {
+export const defaultMinistriesPage: MinistriesPageContent = {
   meta: {
     title: "Ministries — DLCF Lugbe Region",
     description:
       "Find your place at DLCF Lugbe Region. Explore Prayer Rain, Push Sunday, Testimony, and more ways to grow in God's Word.",
-    path: "/ministries",
-    crumb: "Ministries",
   },
   hero: {
     eyebrow: "Ministries",
@@ -479,62 +296,26 @@ export const ministriesPage: MinistriesPageContent = {
   },
 };
 
-/* -------------------------------------------------------------------------- */
-/* Messages                                                                    */
-/* -------------------------------------------------------------------------- */
-
-export type MessagesPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  featured: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    points: string[];
-    /** TODO: replace with a Lugbe archive link once local messages exist. */
-    watchUrl: string;
-  };
-  archive: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    items: MessageItem[];
-  };
-  resources: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    items: ResourceLink[];
-  };
-  cta: PageCtaContent;
-};
-
-export const messagesPage: MessagesPageContent = {
+export const defaultMessagesPage: MessagesPageContent = {
   meta: {
     title: "Messages — DLCF Lugbe Region",
     description:
       "Be strengthened by God's Word. Watch the latest message from DLCF Lugbe Region and explore biblical teaching from Deeper Life.",
-    path: "/messages",
-    crumb: "Messages",
   },
   hero: {
     eyebrow: "Messages",
     titleLead: "Be strengthened",
     titleTail: "by God's Word.",
     body: "Take a moment to sit under sound, biblical teaching that speaks to everyday life, faith, and spiritual growth.",
+    image: null,
+    imagePosition: "50% 45%",
   },
   featured: {
     eyebrow: "Featured message",
     titleLead: "Start with",
     titleTail: "the latest.",
     body: "Our latest messages are here to strengthen your faith, steady your heart, and help you walk with God through the week.",
-    points: [
-      "Clear, Bible-based teaching",
-      "A word for everyday life",
-    ],
+    points: ["Clear, Bible-based teaching", "A word for everyday life"],
     watchUrl: "https://dclm.org/sermons/",
   },
   archive: {
@@ -577,43 +358,11 @@ export const messagesPage: MessagesPageContent = {
   },
 };
 
-/* -------------------------------------------------------------------------- */
-/* Events                                                                      */
-/* -------------------------------------------------------------------------- */
-
-export type EventsPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  recurring: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    items: RecurringGathering[];
-  };
-  upcoming: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    items: EventItem[];
-    empty: {
-      title: string;
-      body: string;
-      cta: SiteLink;
-      secondary: SiteLink;
-    };
-  };
-  cta: PageCtaContent;
-};
-
-export const eventsPage: EventsPageContent = {
+export const defaultEventsPage: EventsPageContent = {
   meta: {
     title: "Events — DLCF Lugbe Region",
     description:
       "Find out what's happening at DLCF Lugbe Region — weekly gatherings, upcoming events, and ways to connect in Abuja.",
-    path: "/events",
-    crumb: "Events",
   },
   hero: {
     eyebrow: "Events",
@@ -682,69 +431,19 @@ export const eventsPage: EventsPageContent = {
   },
 };
 
-/* -------------------------------------------------------------------------- */
-/* Giving                                                                      */
-/* -------------------------------------------------------------------------- */
-
-export type GivingPageContent = {
-  meta: PageMeta;
-  hero: PageHeroContent;
-  ways: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-    online: {
-      tag: string;
-      title: string;
-      body: string;
-      cta: SiteLink;
-    };
-    bank: {
-      tag: string;
-      title: string;
-      body: string;
-      details: GivingDetail[];
-    };
-    inPerson: {
-      tag: string;
-      title: string;
-      body: string;
-      cta: SiteLink;
-    };
-  };
-  why: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    paragraphs: string[];
-    quote: {
-      text: string;
-      reference: string;
-    };
-  };
-  help: {
-    eyebrow: string;
-    titleLead: string;
-    titleTail: string;
-    body: string;
-  };
-  cta: PageCtaContent;
-};
-
-export const givingPage: GivingPageContent = {
+export const defaultGivingPage: GivingPageContent = {
   meta: {
     title: "Giving — DLCF Lugbe Region",
     description:
       "Partner with the ministry of DLCF Lugbe Region. Learn more about giving online, by bank transfer, or in person.",
-    path: "/giving",
-    crumb: "Giving",
   },
   hero: {
     eyebrow: "Giving",
     titleLead: "Give cheerfully.",
     titleTail: "Advance the work.",
     body: "Giving is an act of worship, not an entrance fee. Thank you for partnering with what God is doing through DLCF Lugbe Region.",
+    image: null,
+    imagePosition: "50% 45%",
   },
   ways: {
     eyebrow: "Ways to give",
@@ -797,7 +496,7 @@ export const givingPage: GivingPageContent = {
     eyebrow: "Come and see",
     titleLead: "More than",
     titleTail: "a gift.",
-    body: "Giving is part of a life shared together. We'd love to welcome you at one of our gatherings this week.",
+    body: "Giving is part of a life shared together. We'd love to welcome you to one of our gatherings this week.",
     primary: { label: "Plan Your Visit", href: "/plan-a-visit" },
     secondary: { label: "About DLCF Lugbe", href: "/about" },
   },

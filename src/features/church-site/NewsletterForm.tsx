@@ -8,18 +8,20 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import { churchSite } from "@/lib/church-site";
+import type { SiteSettings } from "@/lib/website/schema";
 import {
   subscribeToNewsletterAction,
   type NewsletterFormState,
 } from "./actions";
 import styles from "./NewsletterForm.module.css";
 
-const { newsletter } = churchSite;
+type NewsletterFormProps = {
+  newsletter: SiteSettings["newsletter"];
+};
 
 const initialState: NewsletterFormState = { status: "idle", message: "" };
 
-export default function NewsletterForm() {
+export default function NewsletterForm({ newsletter }: NewsletterFormProps) {
   const [state, setState] = useState<NewsletterFormState>(initialState);
   const [email, setEmail] = useState("");
   const [pending, startTransition] = useTransition();

@@ -10,20 +10,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Sound of Revival — project guide
 
-The codebase hosts three distinct products that share one Next.js app:
+The codebase hosts three distinct user-facing products plus a hidden CMS for the DLCF
+Lugbe public website:
 
 - **DLCF Lugbe public website** (`src/app/(site)/`, `/` plus `/plan-a-visit`,
   `/about`, `/ministries`, `/messages`, `/events`, `/giving`) — the photo-led church
-  site themed in DCLM blue (`design.md` §4.4). Homepage copy, links and bracketed
-  placeholder facts live in `src/lib/church-site.ts`; subpage copy lives in
-  `src/lib/church-pages.ts`; UI lives in `src/features/church-site/` (shared
-  header/footer/PageHero/PageCta/FaqList/VisitDetailsCard plus page bodies under
-  `pages/`). `src/lib/church-metadata.ts` builds per-page metadata and
-  WebPage/BreadcrumbList JSON-LD, applying the `churchSite.contentReady` `noindex`
-  guard to every page. Optional message/event arrays start empty and their sections
-  appear once populated. Homepage newsletter signups are stored in
-  `newsletter_subscribers` through `src/server/services/newsletter.ts` and the
-  public action in `src/features/church-site/actions.ts`.
+  site themed in DCLM blue (`design.md` §4.4). Content is stored in Postgres
+  (`website_content`) and edited through the CMS. Zod contracts live in
+  `src/lib/website/schema.ts`; fallback/seed defaults live in
+  `src/lib/church-site.ts` and `src/lib/church-pages.ts`; document registry lives in
+  `src/lib/website/registry.ts`. Public UI lives in `src/features/church-site/`.
+  `getWebsiteDoc()` in `src/server/services/website-content.ts` is the cached read used
+  by pages and `generateMetadata`; `src/lib/church-metadata.ts` applies the CMS
+  `settings.contentReady` `noindex` guard to every page. Images are hosted on Cloudinary
+  (`website_media`); newsletter signups are stored in `newsletter_subscribers` through
+  `src/server/services/newsletter.ts` and the public action in
+  `src/features/church-site/actions.ts`.
+- **Website CMS** (internal routes under `src/app/(cms)/cms/`, rewritten from the secret
+  `CMS_PATH` slug; UI in `src/features/cms/`; `design.md` §4.6) — separate CMS accounts
+  (`cms_users`, `dlcf_cms_session` cookie, `CMS_SESSION_SECRET`), owner/editor roles,
+  schema-driven live-publishing editors with revision history, Cloudinary media library,
+  team management and owner-only subscriber export. Never linked, listed or indexed.
 - **Sound of Revival surfaces** — event companion app for the Baze University Chapel
   Thanksgiving Service concert. The Admin routes (`src/app/(admin)/admin/`) are
   authenticated organizers' CRUD and live controls; the earlier Audience and Display
@@ -43,29 +50,37 @@ The codebase hosts three distinct products that share one Next.js app:
 - `yarn db:generate` — generate Drizzle migrations from `src/server/db/schema.ts`
 - `yarn db:migrate` — apply migrations
 - `yarn db:seed` — seed the event and first admin (reads `ADMIN_EMAIL`/`ADMIN_PASSWORD`)
+- `yarn cms:seed` — upload `public/site/*` to Cloudinary, seed the first CMS owner and
+  populate missing `website_content` documents/revisions (never overwrites CMS edits)
 
 ## Stack
 
 Next.js 16 App Router + TypeScript + React 19 (Turbopack; Cache Components and Partial
 Prefetching enabled in `next.config.ts`), Postgres via Drizzle ORM (`postgres` driver),
-zod for validation, iron-session + bcrypt for admin auth, `qrcode` for song QR SVGs,
-CSS Modules + design tokens for styling. Package manager: **yarn 4** (node-modules linker,
-see `.yarnrc.yml`). Do not introduce npm/pnpm lockfiles.
+zod for validation, iron-session + bcrypt for admin/CMS auth, `qrcode` for song QR SVGs,
+Cloudinary signed direct uploads for website images and testimony videos, CSS Modules +
+design tokens for styling. Package manager: **yarn 4** (node-modules linker, see
+`.yarnrc.yml`). Do not introduce npm/pnpm lockfiles.
 
 ## Architecture map (DRY)
 
 ```
 src/
-  proxy.ts                     # optimistic /admin redirect only — not the security boundary
-  app/(site|testimony|testimony-admin)/# DLCF Lugbe website + Testimony route groups
+  proxy.ts                     # SOR/Testimony optimistic redirects, secret CMS rewrite + noindex headers — not the security boundary
+  app/(site)/                  # DLCF Lugbe public website (static/CMS-cached)
+  app/(cms)/cms/               # Hidden website CMS internals (direct /cms returns 404; reached via CMS_PATH rewrite)
+  app/(testimony|testimony-admin)/ # Standalone Testimony product routes
   app/(admin)/admin/           # Sound of Revival admin routes
   server/                      # 'server-only' — the ONLY place that touches the DB
-    db/schema.ts               # single source of truth: tables, types, relations
-    services/*.ts              # all queries and mutations live here
-    auth/                      # session (iron-session), requireAdmin(), password hashing
+    db/schema.ts               # single source of truth: tables, types, relations (incl. cms_* and website_*)
+    services/*.ts              # all queries and mutations live here (website-content, website-media, cms-users, newsletter, …)
+    cms/                       # separate CMS session + guards (getCurrentCmsUser, requireCmsUser, requireCmsOwner)
+    auth/                      # SOR/Testimony session (iron-session), requireAdmin(), password hashing
+    cloudinary.ts              # signed uploads/verification for testimony videos + website images
   components/ui/               # prop-driven primitives reused by the SOR surfaces
-  features/*/                  # feature components and hooks (church-site, testimony, …)
-  lib/                         # pure helpers, site config, church-site content
+  features/*/                  # feature components and hooks (church-site, cms, testimony, …)
+  lib/website/                 # shared website content schemas, JSON-schema editor helpers, registry, nav, placeholders, media types
+  lib/                         # pure helpers, metadata builders, site config, content defaults/seed source
   styles/tokens.css            # the only place raw design values exist
 ```
 
@@ -73,13 +88,22 @@ Hard rules:
 
 - Never query the DB outside `src/server/services` — pages, actions, and route handlers
   call services.
-- Admin mutations are Server Functions guarded by `requireAdmin()`; actions live next
-  to their feature and delegate to a service. Public pages are read-only. Only two
-  public writers exist, both schema-validated, honeypot-guarded and IP-rate-limited:
+- SOR/Testimony admin mutations are Server Functions guarded by `requireAdmin()`; CMS
+  actions use the separate `requireCmsUser()` / `requireCmsOwner()` guards (`requireCmsOwner`
+  for team management, subscriber data/export and the `contentReady` toggle). Actions
+  live next to their feature and delegate to a service. Public pages are read-only. Only
+  two public writers exist, both schema-validated, honeypot-guarded and IP-rate-limited:
   Testimony submissions (`features/testimony/actions.ts`) and the homepage newsletter
   (`features/church-site/actions.ts`).
-- Zod schemas are derived from the Drizzle schema (`drizzle-zod`) — do not hand-write
-  duplicate validators.
+- Website content documents are validated by the shared Zod contracts in
+  `src/lib/website/schema.ts` (the JSONB columns are typed from their inferred types);
+  never trust raw CMS payloads or write content without parsing. SOR/Testimony tables
+  keep using drizzle-zod schemas derived from Drizzle.
+- CMS security rules: never link to the CMS from public/admin/Testimony pages, never add
+  `CMS_PATH` or `/cms` to `robots.txt` or the sitemap, never remove the proxy noindex /
+  no-referrer / no-store headers or CMS layout metadata, and never expose internal `/cms`
+  links to the browser (build links from the secret base path passed by the layout).
+  Obscurity is defense-in-depth — every CMS page/action must still check the CMS session.
 - Reuse `components/ui` primitives and the `useLiveState()` hook; do not fork styles or
   fetch live state ad hoc.
 - Design values come from `src/styles/tokens.css` only. Read `design.md` before any UI
@@ -90,9 +114,14 @@ Hard rules:
 `cacheComponents: true` is enabled — every route must produce a static shell:
 
 - Cacheable reads: `'use cache'` + `cacheLife(...)` + `cacheTag(...)` in service
-  functions (e.g. program list, song lyrics, posts).
+  functions (e.g. program list, song lyrics, posts, and `getWebsiteDoc()` tagged with
+  `website-content`).
+- Website CMS pages are request-time: layouts/pages call `await connection()` and set
+  `export const instant = false`; saves call `revalidateTag("website-content", "max")` so
+  public static pages refresh after publishing.
 - Request-time reads (`cookies()`, `searchParams`, live `live_state` polling data) must
-  sit behind `<Suspense>` boundaries or inside `'use cache: private'` helpers.
+  sit behind `<Suspense>` boundaries or inside `'use cache: private'` helpers; the SOR
+  admin and hidden CMS opt out with `instant = false` + `connection()`.
 - Mutations call `revalidateTag`/`updateTag` (never revalidate everything), and the
   admin UI uses `refresh()` where a router refresh is enough.
 - Live state is a single-row `live_state` table streamed to the audience program
@@ -102,11 +131,17 @@ Hard rules:
 
 ## Auth
 
-- Admin sessions are iron-session encrypted cookies; `getCurrentUser()` uses
-  `'use cache: private'` per the bundled guide
-  (`node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md`).
-- `src/proxy.ts` only redirects unauthenticated `/admin` visits; every server action and
-  route handler re-checks authorization itself.
+- SOR/Testimony admin sessions are iron-session encrypted cookies (`SESSION_SECRET`),
+  checked by `requireAdmin()`.
+- The website CMS has its own session module (`src/server/cms/session.ts`, cookie
+  `dlcf_cms_session`, `CMS_SESSION_SECRET`) and its own `cms_users` table. SOR admin
+  sessions never grant CMS access and CMS sessions never grant `/admin` access.
+  `src/server/cms/guards.ts` exposes `getCurrentCmsUser()`, `requireCmsUser()` and
+  `requireCmsOwner()`; CMS login is rate-limited.
+- `src/proxy.ts` does optimistic cookie checks for `/admin*` and the secret CMS path,
+  rewrites `CMS_PATH` to internal `/cms`, returns 404 for direct `/cms` requests, and
+  adds CMS noindex headers. Every server action and route handler re-checks
+  authorization itself.
 
 ## Instagram posts
 
@@ -121,14 +156,25 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
 - `NEXT_PUBLIC_APP_URL` — public origin used in QR codes
 - `MEDIA_DIR` — persistent directory for uploaded images (Dokploy volume)
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` —
-  signed direct uploads for testimony videos (max 2 minutes); browser uploads
-  go straight to Cloudinary, the server verifies duration via the Admin API
+  signed direct uploads for testimony videos (max 2 minutes) and website images
+  (`dlcf-website/` folder, JPEG/PNG/WebP/AVIF, ≤ 10 MB). Browser uploads go straight
+  to Cloudinary; the server verifies the asset via the Admin API.
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used by `yarn db:seed`
+- `CMS_PATH` — unguessable single URL segment for the hidden CMS (8–64 chars,
+  `[A-Za-z0-9_-]`); e.g. `manage-<random-12-chars>`. Unset/invalid disables the CMS.
+  Never commit the real value or add it to robots.txt/sitemap.
+- `CMS_SESSION_SECRET` — separate iron-session password for CMS cookies, ≥ 32 chars
+- `CMS_OWNER_NAME`, `CMS_OWNER_EMAIL`, `CMS_OWNER_PASSWORD` — used by `yarn cms:seed`
+  to create the first CMS owner (existing owner keeps its current password on re-run)
 - `IG_OEMBED_TOKEN` — optional; enables Instagram oEmbed auto-fill
 
 ## Deployment
 
 Dokploy (Docker, self-hosted): build with `output: 'standalone'`, run
-`yarn db:migrate` as a deploy step, and mount a persistent volume at `MEDIA_DIR` for
-uploads. `NEXT_PUBLIC_APP_URL` must be set at build time (it is baked into QR codes).
+`yarn db:migrate` as a deploy step, then `yarn cms:seed` once (idempotent — uploads seed
+images to Cloudinary, creates the initial CMS owner and seeds missing website content
+without overwriting later CMS edits). Set `CMS_PATH`, `CMS_SESSION_SECRET`,
+`CMS_OWNER_*`, Cloudinary and existing env vars in the deployment environment; changing
+`CMS_PATH` moves the CMS entry URL immediately. Mount a persistent volume at `MEDIA_DIR`
+for uploads. `NEXT_PUBLIC_APP_URL` must be set at build time (it is baked into QR codes).
 

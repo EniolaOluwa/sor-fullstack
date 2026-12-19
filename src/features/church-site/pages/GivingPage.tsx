@@ -10,15 +10,22 @@ import CtaLink from "@/features/church-site/CtaLink";
 import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
-import { givingPage } from "@/lib/church-pages";
-import { churchSite, isPlaceholder } from "@/lib/church-site";
+import { isPlaceholder } from "@/lib/website/placeholders";
+import type {
+  GivingPageContent,
+  SiteSettings,
+} from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./GivingPage.module.css";
 
-const { contact } = churchSite;
-const { hero, ways, why, help, cta } = givingPage;
+type GivingPageProps = {
+  content: GivingPageContent;
+  contact: SiteSettings["contact"];
+};
 
-export default function GivingPage() {
+export default function GivingPage({ content, contact }: GivingPageProps) {
+  const { hero, ways, why, help, cta } = content;
+
   return (
     <main id="main-content">
       <PageHero content={hero} />

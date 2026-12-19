@@ -1,4 +1,4 @@
-import type { PageCtaContent } from "@/lib/church-pages";
+import type { PageCtaContent } from "@/lib/website/schema";
 import CtaLink from "./CtaLink";
 import Reveal from "./Reveal";
 import styles from "./PageCta.module.css";

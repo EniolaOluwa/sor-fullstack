@@ -57,6 +57,13 @@
       "when": 1797602422831,
       "tag": "0007_burly_swarm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797630980632,
+      "tag": "0008_mushy_the_watchers",
+      "breakpoints": true
     }
   ]
 }

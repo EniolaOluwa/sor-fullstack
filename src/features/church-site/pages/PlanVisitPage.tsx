@@ -4,13 +4,12 @@ import PageCta from "@/features/church-site/PageCta";
 import PageHero from "@/features/church-site/PageHero";
 import Reveal from "@/features/church-site/Reveal";
 import VisitDetailsCard from "@/features/church-site/VisitDetailsCard";
-import { planVisitPage } from "@/lib/church-pages";
-import { churchSite } from "@/lib/church-site";
+import type {
+  PlanVisitPageContent,
+  SiteSettings,
+} from "@/lib/website/schema";
 import common from "./subpage.module.css";
 import styles from "./PlanVisitPage.module.css";
-
-const { contact } = churchSite;
-const { hero, expect, details, faq, cta } = planVisitPage;
 
 const STEP_ICONS = {
   welcome: Users,
@@ -18,7 +17,14 @@ const STEP_ICONS = {
   word: BookOpen,
 } as const;
 
-export default function PlanVisitPage() {
+type PlanVisitPageProps = {
+  content: PlanVisitPageContent;
+  contact: SiteSettings["contact"];
+};
+
+export default function PlanVisitPage({ content, contact }: PlanVisitPageProps) {
+  const { hero, expect, details, faq, cta } = content;
+
   return (
     <main id="main-content">
       <PageHero content={hero} />
@@ -88,7 +94,7 @@ export default function PlanVisitPage() {
           </Reveal>
 
           <Reveal>
-            <VisitDetailsCard />
+            <VisitDetailsCard contact={contact} detailsLabel={details.eyebrow} />
           </Reveal>
         </div>
       </section>

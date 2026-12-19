@@ -322,6 +322,44 @@ mark and the only colour on the page; everything else is ink on white. Tokens li
   Programs (e.g. Sunday Service) are managed from the dashboard; the public
   form requires selecting one of the active programs.
 
+### 4.6 Website CMS (internal editorial workspace, not indexed)
+
+A hidden, separate editorial product for maintaining the DLCF Lugbe website content.
+Tokens are scoped to `data-surface="cms"`. It shares no auth, cookie, chrome or design
+system with the public website, SOR admin or Testimony.
+
+- **Palette:** canvas `#F2F5F9`, white cards, ink `#111827`, muted `#5B6779`, hairlines
+  `rgb(17 24 39 / 0.1)`. Fixed sidebar uses `--color-dclm-950` with
+  `--cms-sidebar-active` DCLM blue; primary actions use `--color-primary` (DCLM 700).
+  Success/danger/warning use soft tinted badges. Focus ring `#338FE0`.
+- **Typography:** Geist Sans only (no Montserrat) — page titles `--text-3xl` 600,
+  section titles `--text-lg` 600, dense body/meta at `--text-sm` / `--text-xs`,
+  monospace only for Cloudinary IDs.
+- **Layout:** fixed `--cms-sidebar-width: 256px` dark sidebar with grouped navigation
+  (Overview, Content, Manage) and a 1120px content rail on the canvas. Below 960px the
+  sidebar becomes a static top bar with wrapping navigation. Cards use 16px radius and
+  `--cms-shadow-card`; the media picker uses `--cms-shadow-modal`.
+- **Editors:** schema-driven forms render each document's top-level properties as
+  section cards. Short fields flow in an auto-fit grid; long text, nested objects,
+  arrays, booleans and images span full width. Array items are cards with title,
+  reorder arrows and remove controls constrained by schema min/max; nullable objects and
+  images have an explicit Add/Remove affordance. Image fields show a preview, required
+  alt text, an advanced URL input and a picker/upload modal. A sticky save bar carries
+  the `Save & publish` action, discard, validation summary and live/conflict notices.
+- **Media:** uploads go directly to Cloudinary (`dlcf-website/` folder) via short-lived
+  server signatures; the server verifies the resource through the Admin API before
+  recording it in `website_media`. Deletion is blocked while the public ID is referenced
+  by live content or a stored revision.
+- **Security and indexing:** the CMS is never indexed or advertised. A secret
+  `CMS_PATH` URL is rewritten internally by `src/proxy.ts`; direct internal `/cms`
+  requests return 404. Every CMS response sends `X-Robots-Tag: noindex, nofollow,
+  noarchive, nosnippet, noimageindex`, `Referrer-Policy: no-referrer` and no-store
+  caching; root metadata adds `robots: noindex, nofollow, nocache`. It is excluded from
+  the sitemap, `robots.txt`, structured data and every public/admin link. Real
+  authentication is a separate `cms_users` table and `dlcf_cms_session` cookie with a
+  dedicated `CMS_SESSION_SECRET`, rate-limited login and owner/editor roles — obscurity
+  is defense-in-depth, not the security boundary.
+
 ---
 
 ## 5. Components
@@ -347,6 +385,9 @@ mark and the only colour on the page; everything else is ink on white. Tokens li
 | `PageCta` | Reusable closing navy-gradient panel. One primary `light` pill + optional `inlineLight` secondary action, with glow and ring decoration. |
 | `FaqList` | Native `<details name="page-faq">` disclosures; first question open by default, plus icon rotates to an × when open. No client JavaScript. |
 | `VisitDetailsCard` | Shared white time/location card with icon chips, placeholder styling and Google/Apple Maps pills. Used on the homepage and Plan a Visit. |
+| `CmsShell` | Dark fixed sidebar for the hidden website CMS with grouped links built from the secret base path, owner-only Team/Subscribers links, account link, view-site link and sign out. |
+| `DocumentEditor` | Generic schema-driven content editor: section cards, `ObjectFields` / `Field` recursion, nullable Add/Remove, array reorder/remove/add, sticky save bar with dirty, validation and conflict states. |
+| `MediaPicker` | Modal image picker with search, signed Cloudinary upload, library grid and selection callback; opened from `ImageField`. |
 
 ---
 
@@ -363,6 +404,10 @@ mark and the only colour on the page; everything else is ink on white. Tokens li
   messages are announced through a polite live region. Subpage navigation marks the
   current page with `aria-current`; the FAQ uses native disclosures so keyboard users get
   standard expand/collapse behaviour.
+- Website CMS: every form control has a visible label, field errors use `role="alert"`
+  and `aria-invalid`, the image picker is a labelled `role="dialog"` with `aria-modal`
+  and Escape support, and destructive buttons (delete image, restore revision, discard)
+  require confirmation. The CMS is an internal tool and is never indexed.
 
 ---
 
@@ -373,7 +418,14 @@ mark and the only colour on the page; everything else is ink on white. Tokens li
 - Component variants are implemented once (prop-driven), reused across all SOR
   surfaces — audience, admin, and display — per the DRY architecture in `AGENTS.md`.
   The DLCF public website and Testimony keep their own isolated component sets
-  (`src/features/church-site/` and `src/features/testimony/`).
+  (`src/features/church-site/` and `src/features/testimony/`). The website CMS lives in
+  `src/features/cms/` and is reachable only through the secret `CMS_PATH` rewrite.
+- Website content is stored as JSONB documents in `website_content`, validated by the
+  shared Zod contracts in `src/lib/website/schema.ts`. Code defaults in
+  `src/lib/church-site.ts` / `src/lib/church-pages.ts` seed the CMS via
+  `yarn cms:seed` (which also uploads `public/site/*` to Cloudinary under
+  `dlcf-website/seed/`) and remain the fallback if a document is missing. Website images
+  live in `website_media` (Cloudinary public IDs + URLs); the logo stays a static asset.
 - Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`), the event
   flyer (`public/`), and the placeholder public-website photography (`public/site/`,
   credited in `public/site/CREDITS.md`). Everything else is type, tokens, and CSS
