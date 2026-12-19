@@ -158,9 +158,9 @@
 }
 
 /*
- * Testimony surface: the standalone product keeps its quiet, light,
- * black-on-white editorial system — the church logo is the only colour on the
- * page. Deliberately different from the SOR surfaces and the public website.
+ * Testimony admin surface: the internal standalone workspace keeps its quiet,
+ * light, black-on-white editorial system (design.md §4.5). The public
+ * `/testimony` page now uses the DLCF public website shell and tokens.
  */
 [data-surface="testimony"] {
   color-scheme: light;
@@ -399,6 +399,8 @@
   --color-focus: #ffffff;
 
   --capture-chrome: rgb(0 0 0 / 0.35);
+  --capture-badge-bg: rgb(7 27 48 / 0.72);
+  --capture-accent: var(--color-dclm-400);
   --capture-scrim-top: linear-gradient(
     to bottom,
     rgb(0 0 0 / 0.55) 0%,

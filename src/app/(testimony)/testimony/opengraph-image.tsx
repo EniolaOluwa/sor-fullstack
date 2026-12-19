@@ -16,19 +16,40 @@ export default function TestimonyOpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#ffffff",
-          color: "#101014",
+          background:
+            "linear-gradient(135deg, #071b30 0%, #0b2a4a 55%, #103f6d 100%)",
+          color: "#ffffff",
           padding: "60px 72px",
           fontFamily: "sans-serif",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <div
+          style={{
+            position: "absolute",
+            right: "-140px",
+            bottom: "-180px",
+            width: "520px",
+            height: "520px",
+            borderRadius: "999px",
+            border: "2px solid rgba(255,255,255,0.14)",
+            display: "flex",
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+          }}
+        >
           <img
             src={DLCF_LOGO_DATA_URI}
             width={84}
             height={84}
             alt=""
-            style={{ borderRadius: 999 }}
+            style={{ borderRadius: 999, background: "#ffffff" }}
           />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span
@@ -39,8 +60,9 @@ export default function TestimonyOpengraphImage() {
             <span
               style={{
                 fontSize: 17,
+                fontWeight: 600,
                 letterSpacing: 8,
-                color: "#5b5f66",
+                color: "#8ac5f2",
                 marginTop: 6,
               }}
             >
@@ -52,16 +74,23 @@ export default function TestimonyOpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span
             style={{
-              fontSize: 96,
+              fontSize: 92,
               fontWeight: 800,
               lineHeight: 1.02,
               letterSpacing: -3,
               maxWidth: 1000,
+              textTransform: "uppercase",
             }}
           >
-            Share what God has done.
+            What has God done for you?
           </span>
-          <span style={{ fontSize: 28, color: "#5b5f66", marginTop: 22 }}>
+          <span
+            style={{
+              fontSize: 28,
+              color: "rgba(255,255,255,0.76)",
+              marginTop: 22,
+            }}
+          >
             Write it or record it — in under two minutes.
           </span>
         </div>
@@ -71,13 +100,13 @@ export default function TestimonyOpengraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "#101014",
+            background: "#1d72c2",
             color: "#ffffff",
             padding: "20px 30px",
             borderRadius: 999,
           }}
         >
-          <span style={{ fontSize: 20, letterSpacing: 4 }}>
+          <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: 4 }}>
             SHARE YOUR TESTIMONY
           </span>
           <span style={{ fontSize: 20, letterSpacing: 1 }}>/testimony</span>

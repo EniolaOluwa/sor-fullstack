@@ -709,7 +709,7 @@ export default function VideoRecorder({
               </div>
             </div>
 
-            <div className={styles.reviewSheet} data-surface="testimony">
+            <div className={styles.reviewSheet} data-surface="dlcf-site">
               <AuthorFields
                 name={name}
                 onNameChange={setName}

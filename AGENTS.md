@@ -40,13 +40,14 @@ Lugbe public website:
   authenticated organizers' CRUD and live controls; the earlier Audience and Display
   route groups were removed in the DLCF rebrand but their design system and data
   model remain.
-- **Standalone Testimony product** (`/testimony`, admin at `/testimony/admin`) is
-  intentionally isolated — branded for **DLCF Lugbe**, its own light black-and-white
-  design system (`design.md` §4.5), its own tables (`testimonies`,
-  `testimony_programs`, `testimony_visits`), its own visit beacon
-  (`/api/testimony/visit`), and its own admin chrome. It shares only the admin
-  session/login. Do not couple it to `events`, the SOR surfaces, the public homepage
-  chrome, or the SOR analytics tables.
+- **Standalone Testimony product** (`/testimony`, admin at `/testimony/admin`) keeps
+  its own tables (`testimonies`, `testimony_programs`, `testimony_visits`), actions,
+  visit beacon (`/api/testimony/visit`) and admin workspace. The public `/testimony`
+  page uses the shared public website shell (`PublicSiteShell`, `getSiteSettings`) and
+  visual system (`design.md` §4.4/§4.5); the admin remains a separate light
+  black-and-white standalone workspace with its own chrome and shares only the admin
+  session/login. Do not couple Testimony data or mutations to `events`, the SOR
+  surfaces, or the SOR analytics tables.
 
 ## Commands
 
@@ -76,7 +77,7 @@ src/
   proxy.ts                     # SOR/Testimony optimistic redirects, secret CMS rewrite + noindex headers — not the security boundary
   app/(site)/                  # DLCF Lugbe public website (static/CMS-cached)
   app/(cms)/cms/               # Hidden website CMS internals (direct /cms returns 404; reached via CMS_PATH rewrite)
-  app/(testimony|testimony-admin)/ # Standalone Testimony product routes
+  app/(testimony|testimony-admin)/ # Public Testimony page (public site shell) + isolated standalone admin
   app/(admin)/admin/           # Sound of Revival admin routes
   server/                      # 'server-only' — the ONLY place that touches the DB
     db/schema.ts               # single source of truth: tables, types, relations (incl. cms_* and website_*)

@@ -44,7 +44,7 @@ Semantic aliases (used in components, never the raw scale):
 | `--color-primary` | navy-800 | Primary actions |
 | `--color-danger` | red-600 | Destructive, live warnings |
 | `--color-success` | `#2E7D4F` | Confirmed states |
-| `--color-focus` | gold-500 (gold-400 on dark, white on testimony) | Focus ring |
+| `--color-focus` | gold-500 (gold-400 on dark, dclm-500 on the public site, white in capture/testimony admin) | Focus ring |
 
 ### 1.2 Contrast rules
 
@@ -69,10 +69,10 @@ Semantic aliases (used in components, never the raw scale):
 | UI / body | **Geist Sans** | All interface text, landing page, audience reading text |
 | Mono | **Geist Mono** | Slugs, QR codes, IDs, admin metadata |
 
-Geist Sans and Geist Mono are the only typefaces used by the SOR, Admin and Testimony
-surfaces. The DLCF Lugbe public website adds **Montserrat** (variable, loaded via
-`next/font`) for display headings, navigation and buttons; its body copy stays Geist
-Sans. No serif or script webfont faces are used anywhere.
+Geist Sans and Geist Mono are the only typefaces used by the SOR surfaces, Admin and
+the Testimony admin. The DLCF Lugbe public website and the public Testimony page add
+**Montserrat** (variable, loaded via `next/font`) for display headings, navigation and
+buttons; body copy stays Geist Sans. No serif or script webfont faces are used anywhere.
 
 ### 2.1 Type scale (audience & admin)
 
@@ -175,7 +175,7 @@ header, full-bleed hero, scrolling ticker, visit details and photo strip, latest
 facade, invitation collage, dark events band, three ministry cards, newsletter panel and
 deep footer. The theme is DCLM blue rather than Mercy's red and cream. Tokens are scoped
 to `data-surface="dlcf-site"` in `tokens.css`; this system is intentionally separate from
-`data-surface="testimony"` (§4.5).
+the Testimony admin surface `data-surface="testimony"` (§4.5).
 
 **Palette**
 
@@ -289,38 +289,36 @@ to `data-surface="dlcf-site"` in `tokens.css`; this system is intentionally sepa
   stored. The public server action is the documented exception to admin-only mutations
   and is protected by a honeypot, a timing trap, validation and the in-memory IP limiter.
 
-### 4.5 DLCF Lugbe Testimony (standalone, light monochrome)
+### 4.5 DLCF Lugbe Testimony (standalone product; public page matches the website)
 
-A light editorial system for the standalone **Testimony** product (`/testimony`, admin at
-`/testimony/admin`). It shares no chrome, colour tokens, analytics or tables with the
-public website or the SOR surfaces. The church logo (`public/dlcflogo.jpeg`) is the brand
-mark and the only colour on the page; everything else is ink on white. Tokens live under
-`data-surface="testimony"`.
+The standalone **Testimony** product lives at `/testimony` (admin at
+`/testimony/admin`). It keeps its own tables, actions, visit beacon
+(`/api/testimony/visit`) and admin workspace. The public page shares the DLCF Lugbe
+public website design system (`design.md` §4.4) through `PublicSiteShell`: the
+`data-surface="dlcf-site"` tokens, Montserrat display type, the site header/footer,
+`PageHero`, `Reveal` and `PageCta`. It follows the website's photo-hero → mist-section
+→ navy-CTA rhythm, with the composer in a white `--site-radius-panel` card and DCLM
+blue pill actions.
 
-- Background pure white `#FFF`, near-black text `#101014`; muted text
-  `#5B5F66`; hairline borders `rgb(16 16 20 / 0.12)`. No SOR navy/gold/cream and no DCLM
-  blue.
-- Type: Geist Sans throughout for UI, body, and display headings. No serif or
-  script webfont faces.
-- Layout: single column, max width `560px`, `100dvh` with safe-area insets; the
-  primary actions sit in thumb reach on mobile.
-- Motion: entrance reveals `--testimony-dur-enter` `--testimony-ease-out`;
-  interactive states `--testimony-dur-ui`. A record button pulse, timer bar, and
-  success check are the only looping/flourish animations.
-- Focus ring: 2px ink (`--color-focus`).
-- Video: in-page recorder with a 2:00 hard stop and pause/resume, native
-  `<video controls>` for review before saving, plus a native-camera fallback
-  (`capture` input).
-  Recording runs in an **immersive full-screen capture view**: the camera fills
-  the screen with controls overlaid (`testimony-capture` dark scope), review
-  keeps the video full-screen with a white bottom sheet for name + save, and
-  the view exits full-screen after submission.
-- Buttons are solid ink with white text; secondary actions are 1px ink outlines.
-  Cards use `--shadow-card` on white with hairline borders.
-- Admin (same surface, denser scale): left sidebar with the DLCF mark, ink
-  active nav pills, Geist page titles/stat numbers, date-range pills and tabs.
-  Programs (e.g. Sunday Service) are managed from the dashboard; the public
-  form requires selecting one of the active programs.
+- **Public composer:** write/record choice cards are public-site cards with DCLM-blue
+  icon chips and arrow pills; fields, selects, textareas, secondary buttons, errors,
+  success states and recorder controls use `dlcf-site` tokens (`--font-display`,
+  `--site-shadow-card`, `--site-radius-*`, `--color-dclm-*`). Motion uses
+  `--site-dur-reveal`, `--dur-base` and `--site-ease-out`; focus uses the site blue
+  focus ring.
+- **Capture view:** recording runs in an **immersive full-screen capture view**
+  (`data-surface="testimony-capture"` dark scope) with DCLM-blue progress accents,
+  a 2:00 hard stop and pause/resume. Review keeps the video full-screen with a light
+  site-styled bottom sheet (`data-surface="dlcf-site"`) for name + save, plus a
+  native-camera fallback (`capture` input); the view exits full-screen after
+  submission.
+- **Admin workspace (separate monochrome surface):** `/testimony/admin` retains its
+  quiet, isolated light black-and-white editorial system on `data-surface="testimony"`
+  — pure white `#FFF`, near-black `#101014`, muted `#5B5F66`, Geist Sans, ink buttons
+  and ink active nav pills. It shares only the admin session/login and keeps its own
+  chrome, colour tokens, analytics and tables separate from the public website and the
+  SOR surfaces. Programs (e.g. Sunday Service) are managed from the dashboard; the
+  public form requires selecting one of the active programs.
 
 ### 4.6 Website CMS (internal editorial workspace, not indexed)
 
@@ -389,6 +387,7 @@ system with the public website, SOR admin or Testimony.
 | `CtaLink` | DLCF public website action. A pill label paired with a circular arrow. Tones: solid blue, white (dark bands), outline, inline link. `#1D72C2` action fill, blue-tinted shadow, arrow nudges on hover. |
 | `VideoFacade` | 16:9 poster with badge, centred play disc and title. With a YouTube id, click swaps in a `youtube-nocookie` iframe; without one it links to the configured message destination. |
 | `NewsletterForm` | Pill email field on a white/blue panel. Controlled input keeps the address on error and clears on success; pending spinner, `aria-live` status, honeypot + timing field. |
+| `PublicSiteShell` | Shared public chrome: loads CMS site settings, Montserrat variable, DCLF `dlcf-site` surface, skip link, `SiteHeader` and `SiteFooter`. Used by the church pages and `/testimony`. |
 | `SiteHeader` | Fixed header, transparent over the hero and white after 32px. Desktop dropdown groups + pill CTA; mobile header CTA + full-height opaque drawer. Active page gets `aria-current="page"` and an underline; active groups highlight their button and child links. |
 | `PageHero` | Compact dark subpage hero (`id="top"`): photo with scrim or navy gradient with concentric rings, eyebrow, two-tone uppercase h1 and lead. Gives the fixed header a dark surface on every route. |
 | `PageCta` | Reusable closing navy-gradient panel. One primary `light` pill + optional `inlineLight` secondary action, with glow and ring decoration. |
@@ -429,8 +428,11 @@ system with the public website, SOR admin or Testimony.
 - Component variants are implemented once (prop-driven), reused across all SOR
   surfaces — audience, admin, and display — per the DRY architecture in `AGENTS.md`.
   The DLCF public website and Testimony keep their own isolated component sets
-  (`src/features/church-site/` and `src/features/testimony/`). The website CMS lives in
-  `src/features/cms/` and is reachable only through the secret `CMS_PATH` rewrite.
+  (`src/features/church-site/` and `src/features/testimony/`); the public Testimony page
+  composes `PublicSiteShell`, `PageHero` and `PageCta` from the church-site features
+  while its admin stays on the standalone `testimony` monochrome surface. The website
+  CMS lives in `src/features/cms/` and is reachable only through the secret `CMS_PATH`
+  rewrite.
 - Website content is stored as JSONB documents in `website_content`, validated by the
   shared Zod contracts in `src/lib/website/schema.ts`. Code defaults in
   `src/lib/church-site.ts` / `src/lib/church-pages.ts` seed the CMS via
