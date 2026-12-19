@@ -17,9 +17,9 @@ import type {
 
 export const defaultPlanVisitPage: PlanVisitPageContent = {
   meta: {
-    title: "Plan a Visit — DLCF Lugbe Region",
+    title: "Plan a Visit & Service Times | DLCF Lugbe, Abuja",
     description:
-      "What to expect on your first Sunday at DLCF Lugbe Region in Abuja — service times, location, answers to common questions, and a warm welcome.",
+      "Planning your first visit to DLCF Lugbe Region? See Sunday service times, directions in Lugbe, Abuja and answers to common questions before you come.",
   },
   hero: {
     eyebrow: "Plan a Visit",
@@ -59,7 +59,7 @@ export const defaultPlanVisitPage: PlanVisitPageContent = {
     eyebrow: "Time & Location",
     titleLead: "Find us",
     titleTail: "this Sunday.",
-    body: "We gather in Lugbe, Abuja. Use the map buttons for directions, or send us a message if you'd like help finding your way.",
+    body: "We gather in Lugbe, Abuja every Sunday. Check our service times, use the map buttons for directions, or send us a message if you'd like help finding your way.",
   },
   faq: {
     eyebrow: "First Sunday",
@@ -102,12 +102,12 @@ export const defaultPlanVisitPage: PlanVisitPageContent = {
 
 export const defaultAboutPage: AboutPageContent = {
   meta: {
-    title: "About Us — DLCF Lugbe Region",
+    title: "About DLCF Lugbe Region | Deeper Life Church Abuja",
     description:
-      "Meet DLCF Lugbe Region — a campus church in Abuja and home of Prayer Rain & Push Sunday, part of Deeper Life Bible Church.",
+      "Meet DLCF Lugbe Region, a Deeper Life campus church in Abuja. Learn what we believe, our values and how to connect with our church family.",
   },
   hero: {
-    eyebrow: "About Us",
+    eyebrow: "About DLCF Lugbe Region",
     titleLead: "A campus church for Abuja.",
     titleTail: "A family for you.",
     body: "We are the Lugbe Region of Deeper Life Bible Church — a community learning to love God, love people, and live out His Word.",
@@ -180,15 +180,15 @@ export const defaultAboutPage: AboutPageContent = {
 
 export const defaultMinistriesPage: MinistriesPageContent = {
   meta: {
-    title: "Ministries — DLCF Lugbe Region",
+    title: "Ministries | Prayer Rain & Push Sunday | DLCF Lugbe",
     description:
-      "Find your place at DLCF Lugbe Region. Explore Prayer Rain, Push Sunday, Testimony, and more ways to grow in God's Word.",
+      "Explore ministries at DLCF Lugbe Region: Prayer Rain, Push Sunday and Testimony. Find a place to pray, grow in God's Word and share your story.",
   },
   hero: {
-    eyebrow: "Ministries",
+    eyebrow: "DLCF Lugbe Ministries",
     titleLead: "Find your place.",
     titleTail: "Grow with us.",
-    body: "Ministry is simply people serving God together. At DLCF Lugbe Region, here are three places to start.",
+    body: "Ministry is simply people serving God together. At DLCF Lugbe Region in Abuja, here are three places to start.",
     image: {
       src: "/site/hero.jpg",
       alt: "A church choir singing and dancing joyfully during a Lagos service",
@@ -298,15 +298,15 @@ export const defaultMinistriesPage: MinistriesPageContent = {
 
 export const defaultMessagesPage: MessagesPageContent = {
   meta: {
-    title: "Messages — DLCF Lugbe Region",
+    title: "Messages & Sermons | DLCF Lugbe Region, Abuja",
     description:
-      "Be strengthened by God's Word. Watch the latest message from DLCF Lugbe Region and explore biblical teaching from Deeper Life.",
+      "Listen to Bible-based messages from DLCF Lugbe Region and explore Deeper Life sermons online. Be encouraged and strengthened in God's Word today.",
   },
   hero: {
-    eyebrow: "Messages",
+    eyebrow: "Messages & Sermons",
     titleLead: "Be strengthened",
     titleTail: "by God's Word.",
-    body: "Take a moment to sit under sound, biblical teaching that speaks to everyday life, faith, and spiritual growth.",
+    body: "Take a moment to sit under sound, Bible teaching from DLCF Lugbe Region in Abuja that speaks to everyday life, faith, and spiritual growth.",
     image: null,
     imagePosition: "50% 45%",
   },
@@ -360,15 +360,15 @@ export const defaultMessagesPage: MessagesPageContent = {
 
 export const defaultEventsPage: EventsPageContent = {
   meta: {
-    title: "Events — DLCF Lugbe Region",
+    title: "Church Events in Lugbe, Abuja | DLCF Lugbe Region",
     description:
-      "Find out what's happening at DLCF Lugbe Region — weekly gatherings, upcoming events, and ways to connect in Abuja.",
+      "Find upcoming church events and weekly gatherings at DLCF Lugbe Region in Abuja — Prayer Rain, Push Sunday, special services and outreach.",
   },
   hero: {
-    eyebrow: "Events",
+    eyebrow: "Church Events in Lugbe, Abuja",
     titleLead: "There's always",
     titleTail: "a reason to gather.",
-    body: "From prayer and Sunday worship to special services and outreach, come grow with us and get to know your church family.",
+    body: "From prayer and Sunday worship to special services and outreach, our church events in Lugbe, Abuja are a place to grow with us and get to know your church family.",
     image: {
       src: "/site/invite-community.jpg",
       alt: "A group of Nigerian friends smiling and celebrating together",
@@ -433,15 +433,15 @@ export const defaultEventsPage: EventsPageContent = {
 
 export const defaultGivingPage: GivingPageContent = {
   meta: {
-    title: "Giving — DLCF Lugbe Region",
+    title: "Giving | DLCF Lugbe Region | Deeper Life Church",
     description:
-      "Partner with the ministry of DLCF Lugbe Region. Learn more about giving online, by bank transfer, or in person.",
+      "Partner with DLCF Lugbe Region through giving. Find online giving, bank transfer details and in-person options to support the ministry in Abuja.",
   },
   hero: {
-    eyebrow: "Giving",
+    eyebrow: "Giving to DLCF Lugbe",
     titleLead: "Give cheerfully.",
     titleTail: "Advance the work.",
-    body: "Giving is an act of worship, not an entrance fee. Thank you for partnering with what God is doing through DLCF Lugbe Region.",
+    body: "Giving is an act of worship, not an entrance fee. Thank you for partnering with what God is doing through DLCF Lugbe Region in Abuja.",
     image: null,
     imagePosition: "50% 45%",
   },

@@ -25,6 +25,8 @@ yarn dev
 Useful commands:
 
 - `yarn lint`, `yarn build`, `yarn start`
+- `yarn build` runs the static verification guard (`scripts/verify-static.ts`) after
+  `next build`; `yarn check:static` runs the guard on its own
 - `yarn db:generate` — generate a migration from `src/server/db/schema.ts`
 - `yarn db:migrate` — apply migrations
 - `yarn db:seed` — seed the Sound of Revival event/admin
@@ -52,8 +54,18 @@ Useful commands:
 After seeding, open `/<CMS_PATH>/login` and sign in with the seeded owner account.
 The CMS is intentionally not linked from the public site or `/admin`.
 
-- Separate accounts (`cms_users`, `dlcf_cms_session` cookie) and owner/editor roles
-- Save publishes live content immediately via `revalidateTag("website-content")`
+- Separate accounts (`cms_users`, server-side `cms_sessions` + `dlcf_cms_session`
+  cookie) and owner/editor roles; sessions expire after **2 hours of inactivity**
+  (activity slides the window; logout/disable/password-reset revokes immediately)
+- Public pages are prerendered static HTML (`cacheLife("max")`, tag `website-content`);
+  save/restore publishes instantly via `updateTag` + `revalidatePath`, then warms every
+  public page and `/sitemap.xml` in the background with `after()` — no redeploy/rebuild
+  needed. Set `NEXT_PUBLIC_APP_URL` to an origin reachable from the server for warm-up.
+- SEO panel per page: search snippet preview, title/description length checks, target
+  term coverage (`src/lib/website/seo.ts`) and duplicate metadata warnings
+- Structured data (Church, WebPage, Breadcrumb, FAQ, VideoObject), sitemap
+  `lastModified`, canonical URLs and Open Graph tags; the whole site stays `noindex`
+  until an owner enables `contentReady` in Site settings
 - Last 20 revisions per document with restore
 - Images upload directly to Cloudinary; media deletion is blocked while an asset is
   referenced by current content or history
@@ -70,4 +82,5 @@ Docker/Dokploy using `output: "standalone"`. Deploy steps:
 2. Run `yarn db:migrate`.
 3. Run `yarn cms:seed` once to seed the CMS owner/content and upload placeholder images
    to Cloudinary (safe to re-run; existing content/owner passwords are kept).
-4. Build and run the standalone server. `NEXT_PUBLIC_APP_URL` must be present at build time.
+4. Build and run the standalone server. `NEXT_PUBLIC_APP_URL` must be present at build
+   time and reachable from the server so CMS publishes can regenerate static pages.

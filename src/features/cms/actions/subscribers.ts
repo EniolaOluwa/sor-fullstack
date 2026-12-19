@@ -2,15 +2,19 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { getCurrentCmsUser } from "@/server/cms/guards";
+import { requireCmsUser } from "@/server/cms/guards";
 import {
   deleteNewsletterSubscriber,
   listNewsletterSubscribers,
 } from "@/server/services/newsletter";
 
 async function ownerGate(): Promise<true | string> {
-  const user = await getCurrentCmsUser();
-  if (!user) return "Your session has expired. Sign in again.";
+  let user;
+  try {
+    user = await requireCmsUser();
+  } catch {
+    return "Your session has expired. Sign in again.";
+  }
   if (user.role !== "owner") {
     return "Only an owner can view or manage newsletter subscribers.";
   }

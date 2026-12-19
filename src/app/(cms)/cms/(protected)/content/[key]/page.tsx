@@ -8,8 +8,11 @@ import {
   WEBSITE_DOCS,
 } from "@/lib/website/registry";
 import { isWebsiteDocKey } from "@/lib/website/schema";
-import { requireCmsUser } from "@/server/cms/guards";
-import { getWebsiteDocForEditor } from "@/server/services/website-content";
+import { requireCmsPageUser } from "@/server/cms/guards";
+import {
+  getWebsiteDocForEditor,
+  listWebsiteDocMetaSummaries,
+} from "@/server/services/website-content";
 import { listWebsiteMedia } from "@/server/services/website-media";
 
 type PageProps = {
@@ -36,11 +39,12 @@ export default async function CmsContentEditorPage({
   const { key } = await params;
   if (!isWebsiteDocKey(key)) notFound();
 
-  const [editorData, media, user, query] = await Promise.all([
+  const [editorData, media, user, query, allMeta] = await Promise.all([
     getWebsiteDocForEditor(key),
     listWebsiteMedia(),
-    requireCmsUser(),
+    requireCmsPageUser(),
     searchParams,
+    listWebsiteDocMetaSummaries(),
   ]);
 
   const definition = WEBSITE_DOCS[key];
@@ -71,6 +75,7 @@ export default async function CmsContentEditorPage({
           ? "Previous revision restored and published live."
           : undefined
       }
+      otherMeta={allMeta.filter((item) => item.key !== key)}
     />
   );
 }

@@ -7,10 +7,10 @@ import MinistriesSection from "@/features/church-site/MinistriesSection";
 import NewsletterSection from "@/features/church-site/NewsletterSection";
 import Ticker from "@/features/church-site/Ticker";
 import VisitSection from "@/features/church-site/VisitSection";
-import { buildPageMetadata } from "@/lib/church-metadata";
-import { SITE_ALTERNATE_NAMES } from "@/lib/site";
-import { publicAppUrl } from "@/lib/urls";
-import { SITE_LOGO_PATH } from "@/lib/website/nav";
+import {
+  buildHomeStructuredData,
+  buildPageMetadata,
+} from "@/lib/church-metadata";
 import {
   getSiteSettings,
   getWebsiteDoc,
@@ -36,48 +36,14 @@ export default async function HomePage() {
     getWebsiteDoc("home"),
     getSiteSettings(),
   ]);
-  const pageUrl = publicAppUrl();
-
   /**
-   * Structured data intentionally carries only verified facts. Street address,
-   * service times, phone and email are omitted until the content is filled in
-   * and `contentReady` is turned on.
+   * Structured data carries only verified facts. Street address, phone and
+   * email are omitted until real values replace placeholders in Site settings.
    */
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Church",
-        "@id": `${pageUrl}/#organization`,
-        name: settings.brand.name,
-        alternateName: SITE_ALTERNATE_NAMES,
-        url: pageUrl,
-        logo: new URL(SITE_LOGO_PATH, pageUrl).toString(),
-        image: new URL(SITE_LOGO_PATH, pageUrl).toString(),
-        description: settings.brand.description,
-        sameAs: settings.footer.socials.map(({ href }) => href),
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: "Lugbe",
-          addressRegion: "Federal Capital Territory",
-          addressCountry: "NG",
-        },
-        areaServed: {
-          "@type": "Place",
-          name: "Abuja, Nigeria",
-        },
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${pageUrl}/#website`,
-        name: settings.brand.name,
-        url: pageUrl,
-        description: settings.brand.description,
-        inLanguage: "en-NG",
-        publisher: { "@id": `${pageUrl}/#organization` },
-      },
-    ],
-  };
+  const structuredData = buildHomeStructuredData(settings, {
+    video: home.message.video,
+    description: home.message.body,
+  });
 
   return (
     <main id="main-content" className={styles.main}>

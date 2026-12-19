@@ -8,6 +8,9 @@
 
 export const CMS_SESSION_COOKIE_NAME = "dlcf_cms_session";
 
+/** CMS sessions expire after two hours without activity (sliding window). */
+export const CMS_SESSION_TTL_SECONDS = 2 * 60 * 60;
+
 /** Internal (rewritten) route base. Direct requests to this path return 404. */
 export const CMS_INTERNAL_BASE = "/cms";
 

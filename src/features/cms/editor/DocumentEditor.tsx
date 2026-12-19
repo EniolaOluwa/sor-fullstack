@@ -16,6 +16,7 @@ import {
   updateAtPath,
 } from "./fields";
 import { EditorMediaContext } from "./media-context";
+import SeoPanel from "./SeoPanel";
 import styles from "./DocumentEditor.module.css";
 
 type Path = (string | number)[];
@@ -39,6 +40,12 @@ type DocumentEditorProps = {
   initialMedia: WebsiteMediaItem[];
   canManageLaunch: boolean;
   initialNotice?: string | null;
+  otherMeta: Array<{
+    key: string;
+    label: string;
+    title: string;
+    description: string;
+  }>;
 };
 
 const TOP_LEVEL_LABELS: Record<string, string> = {
@@ -103,6 +110,7 @@ export default function DocumentEditor({
   initialMedia,
   canManageLaunch,
   initialNotice,
+  otherMeta,
 }: DocumentEditorProps) {
   const [doc, setDoc] = useState<unknown>(initialContent);
   const [baseline, setBaseline] = useState(() => JSON.stringify(initialContent));
@@ -274,6 +282,8 @@ export default function DocumentEditor({
               : "Not published from the CMS yet — showing code defaults"}
           </span>
         </div>
+
+        <SeoPanel docKey={docKey} doc={doc} otherMeta={otherMeta} />
 
         <form
           className={styles.form}

@@ -31,11 +31,21 @@ export default async function Page() {
     getWebsiteDoc(KEY),
     getWebsiteDoc("home"),
   ]);
-  const structuredData = buildSubpageStructuredData({
-    ...doc.meta,
-    path: ROUTE.path,
-    crumb: ROUTE.crumb,
-  });
+  const structuredData = buildSubpageStructuredData(
+    {
+      ...doc.meta,
+      path: ROUTE.path,
+      crumb: ROUTE.crumb,
+    },
+    {
+      video: {
+        youtubeId: home.message.video.youtubeId,
+        title: home.message.video.title,
+        description: doc.featured.body,
+        posterUrl: home.message.video.poster.src,
+      },
+    },
+  );
 
   return (
     <>

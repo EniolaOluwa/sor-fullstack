@@ -292,6 +292,27 @@ export const cmsUsers = pgTable("cms_users", {
     .defaultNow(),
 });
 
+export const cmsSessions = pgTable(
+  "cms_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => cmsUsers.id, { onDelete: "cascade" }),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("cms_sessions_user_idx").on(t.userId),
+    index("cms_sessions_expires_idx").on(t.expiresAt),
+  ],
+);
+
 export const websiteContent = pgTable("website_content", {
   key: text("key").primaryKey(),
   content: jsonb("content").$type<WebsiteDocContent>().notNull(),
@@ -417,6 +438,8 @@ export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type NewNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;
 export type CmsUser = typeof cmsUsers.$inferSelect;
 export type NewCmsUser = typeof cmsUsers.$inferInsert;
+export type CmsSession = typeof cmsSessions.$inferSelect;
+export type NewCmsSession = typeof cmsSessions.$inferInsert;
 export type WebsiteContentRow = typeof websiteContent.$inferSelect;
 export type WebsiteRevision = typeof websiteRevisions.$inferSelect;
 export type WebsiteMedia = typeof websiteMedia.$inferSelect;

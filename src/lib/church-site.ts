@@ -91,8 +91,9 @@ export const defaultSettings: SiteSettings = {
 
 export const defaultHomeContent: HomeContent = {
   meta: {
-    title: `${SITE_NAME} — Baze Church | Campus Church Abuja`,
-    description: SITE_DESCRIPTION,
+    title: "DLCF Lugbe Region | Deeper Life Church Abuja",
+    description:
+      "DLCF Lugbe Region is a Deeper Life campus church in Abuja and home of Prayer Rain & Push Sunday. Plan your visit this Sunday — everyone is welcome.",
   },
 
   hero: {

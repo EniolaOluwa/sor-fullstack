@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { desc, eq, inArray } from "drizzle-orm";
 import {
   getDefaultDoc,
@@ -38,7 +38,8 @@ export async function getWebsiteDoc<K extends WebsiteDocKey>(
   key: K,
 ): Promise<WebsiteDocContent<K>> {
   "use cache";
-  cacheLife("days");
+  // Keep every public page static until a CMS publish invalidates the tag.
+  cacheLife("max");
   cacheTag(WEBSITE_CONTENT_TAG);
 
   const [row] = await db
@@ -58,6 +59,22 @@ export async function getWebsiteDoc<K extends WebsiteDocKey>(
 
 export async function getSiteSettings() {
   return getWebsiteDoc("settings");
+}
+
+/** Latest publish timestamp across all website documents (sitemap lastModified). */
+export async function getWebsiteLastModified(): Promise<Date> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(WEBSITE_CONTENT_TAG);
+
+  const rows = await db
+    .select({ updatedAt: websiteContent.updatedAt })
+    .from(websiteContent);
+
+  return rows.reduce(
+    (latest, row) => (row.updatedAt > latest ? row.updatedAt : latest),
+    new Date(0),
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -109,6 +126,39 @@ export async function getWebsiteDocForEditor(
     placeholderCount: countPlaceholders(content),
     exists: Boolean(row),
   };
+}
+
+export type WebsiteDocMetaSummary = {
+  key: WebsiteDocKey;
+  label: string;
+  title: string;
+  description: string;
+};
+
+/** Fresh metadata for every page document (used by the CMS SEO duplicate check). */
+export async function listWebsiteDocMetaSummaries(): Promise<
+  WebsiteDocMetaSummary[]
+> {
+  const rows = await db
+    .select({ key: websiteContent.key, content: websiteContent.content })
+    .from(websiteContent);
+
+  const byKey = new Map(rows.map((row) => [row.key, row.content]));
+
+  return WEBSITE_DOC_KEYS.flatMap((key) => {
+    if (key === "settings") return [];
+    const content = parseStoredDoc(key, byKey.get(key)) as {
+      meta?: { title?: string; description?: string };
+    };
+    return [
+      {
+        key,
+        label: WEBSITE_DOCS[key].label,
+        title: content.meta?.title ?? "",
+        description: content.meta?.description ?? "",
+      },
+    ];
+  });
 }
 
 export type WebsiteDocSummary = {
@@ -326,10 +376,6 @@ export async function saveWebsiteDoc(input: {
       updatedByName: user.name,
     };
   });
-
-  if (result.ok) {
-    revalidateTag(WEBSITE_CONTENT_TAG, "max");
-  }
 
   return result;
 }

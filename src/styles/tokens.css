@@ -367,6 +367,9 @@
   --cms-success-soft: rgb(31 122 77 / 0.1);
   --cms-warning-soft: #fff4e5;
   --cms-warning-text: #8a4b0f;
+  --cms-serp-title: #1a0dab;
+  --cms-serp-description: #4d5156;
+  --cms-serp-url: #1f7a4d;
   --cms-shadow-card:
     0 1px 2px rgb(17 24 39 / 0.05), 0 8px 24px -16px rgb(17 24 39 / 0.18);
   --cms-shadow-modal: 0 24px 80px -24px rgb(17 24 39 / 0.45);

@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { getCurrentCmsUser } from "@/server/cms/guards";
+import { requireCmsUser } from "@/server/cms/guards";
 import {
   createCmsUser,
   resetCmsUserPassword,
@@ -12,8 +12,12 @@ import {
 async function ownerGate(): Promise<
   { ok: true; userId: string } | { ok: false; error: string }
 > {
-  const user = await getCurrentCmsUser();
-  if (!user) return { ok: false, error: "Your session has expired. Sign in again." };
+  let user;
+  try {
+    user = await requireCmsUser();
+  } catch {
+    return { ok: false, error: "Your session has expired. Sign in again." };
+  }
   if (user.role !== "owner") {
     return { ok: false, error: "Only an owner can manage CMS accounts." };
   }

@@ -346,6 +346,10 @@ system with the public website, SOR admin or Testimony.
   images have an explicit Add/Remove affordance. Image fields show a preview, required
   alt text, an advanced URL input and a picker/upload modal. A sticky save bar carries
   the `Save & publish` action, discard, validation summary and live/conflict notices.
+- **SEO panel:** above the form, each page shows a search-result snippet preview, title
+  (30–60 char) and description (120–160 char) counters, target search terms with
+  found/missing states (`src/lib/website/seo.ts`) and duplicate title/description
+  warnings compared with the other pages.
 - **Media:** uploads go directly to Cloudinary (`dlcf-website/` folder) via short-lived
   server signatures; the server verifies the resource through the Admin API before
   recording it in `website_media`. Deletion is blocked while the public ID is referenced
@@ -358,7 +362,12 @@ system with the public website, SOR admin or Testimony.
   the sitemap, `robots.txt`, structured data and every public/admin link. Real
   authentication is a separate `cms_users` table and `dlcf_cms_session` cookie with a
   dedicated `CMS_SESSION_SECRET`, rate-limited login and owner/editor roles — obscurity
-  is defense-in-depth, not the security boundary.
+  is defense-in-depth, not the security boundary. Sessions are server-side rows in
+  `cms_sessions` with a sliding **2-hour inactivity expiry**: real editor activity
+  refreshes the session at most once a minute (and records the final activity via a
+  trailing heartbeat), every Server Action slides the window, and the open tab redirects
+  to login at expiry. Sign-out, disabling an account and password resets revoke
+  sessions immediately.
 
 ---
 
@@ -387,7 +396,9 @@ system with the public website, SOR admin or Testimony.
 | `VisitDetailsCard` | Shared white time/location card with icon chips, placeholder styling and Google/Apple Maps pills. Used on the homepage and Plan a Visit. |
 | `CmsShell` | Dark fixed sidebar for the hidden website CMS with grouped links built from the secret base path, owner-only Team/Subscribers links, account link, view-site link and sign out. |
 | `DocumentEditor` | Generic schema-driven content editor: section cards, `ObjectFields` / `Field` recursion, nullable Add/Remove, array reorder/remove/add, sticky save bar with dirty, validation and conflict states. |
+| `SeoPanel` | Per-page SEO/AEO guidance card: snippet preview, title/description length badges, keyword checklist and duplicate metadata notice. |
 | `MediaPicker` | Modal image picker with search, signed Cloudinary upload, library grid and selection callback; opened from `ImageField`. |
+| `CmsSessionKeepAlive` | Invisible CMS client monitor that sends throttled activity heartbeats, refreshes the sliding session cookie and redirects to login at expiry. |
 
 ---
 
@@ -426,6 +437,12 @@ system with the public website, SOR admin or Testimony.
   `yarn cms:seed` (which also uploads `public/site/*` to Cloudinary under
   `dlcf-website/seed/`) and remain the fallback if a document is missing. Website images
   live in `website_media` (Cloudinary public IDs + URLs); the logo stays a static asset.
+- Public website pages are fully static (`cacheLife("max")` + `website-content` tag;
+  verified by `scripts/verify-static.ts` in `yarn build`). Publishing in the CMS calls
+  `updateTag` + `revalidatePath` for every public route and warms the pages and sitemap
+  in the background via `after()`, so edits go live within seconds without a rebuild.
+  `contentReady` stays `false` while `[Add …]` placeholders remain, keeping the whole
+  public site `noindex, nofollow`.
 - Brand assets are limited to the DLCF Lugbe logo (`public/dlcflogo.jpeg`), the event
   flyer (`public/`), and the placeholder public-website photography (`public/site/`,
   credited in `public/site/CREDITS.md`). Everything else is type, tokens, and CSS

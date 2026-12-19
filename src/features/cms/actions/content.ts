@@ -1,15 +1,57 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { cmsPath } from "@/lib/cms/constants";
+import { publicAppUrl } from "@/lib/urls";
+import {
+  PUBLIC_PAGE_PATHS,
+  PUBLIC_WARM_PATHS,
+} from "@/lib/website/public-paths";
 import { isWebsiteDocKey, type WebsiteDocKey } from "@/lib/website/schema";
 import { requireCmsUser } from "@/server/cms/guards";
 import {
   restoreWebsiteRevision,
   saveWebsiteDoc,
+  WEBSITE_CONTENT_TAG,
 } from "@/server/services/website-content";
+
+/**
+ * Invalidates all cached website content immediately (read-your-own-writes for
+ * static pages) and then warms every public page in the background so the
+ * static cache is rebuilt right after a publish, without a full app rebuild.
+ */
+function publishInvalidationAndWarmup(): void {
+  // Expire the cached documents immediately and invalidate each static page
+  // entry so the next render waits for fresh data instead of serving stale HTML.
+  updateTag(WEBSITE_CONTENT_TAG);
+  for (const path of PUBLIC_PAGE_PATHS) {
+    revalidatePath(path);
+  }
+
+  after(async () => {
+    const base = publicAppUrl();
+    await Promise.all(
+      PUBLIC_WARM_PATHS.map(async (path) => {
+        try {
+          await fetch(`${base}${path}`, {
+            cache: "no-store",
+            headers: {
+              "cache-control": "no-cache",
+            },
+          });
+        } catch (error) {
+          console.warn(
+            `[cms] Static warm-up failed for ${path}:`,
+            error instanceof Error ? error.message : error,
+          );
+        }
+      }),
+    );
+  });
+}
 
 export type SaveDocActionResult =
   | {
@@ -54,6 +96,7 @@ export async function saveWebsiteDocAction(input: {
 
   if (!result.ok) return result;
 
+  publishInvalidationAndWarmup();
   refresh();
 
   return {
@@ -101,5 +144,6 @@ export async function restoreRevisionFormAction(
     );
   }
 
+  publishInvalidationAndWarmup();
   redirect(cmsPath(`content/${key}?restored=1`));
 }

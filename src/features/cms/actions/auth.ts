@@ -10,6 +10,11 @@ import { getCmsSession } from "@/server/cms/session";
 import { clientIpFromHeaders } from "@/server/geo";
 import { takeRateLimitToken } from "@/server/rate-limit";
 import {
+  createCmsSession,
+  revokeCmsSession,
+  validateCmsSession,
+} from "@/server/services/cms-sessions";
+import {
   authenticateCmsUser,
   changeOwnCmsPassword,
   updateOwnCmsProfile,
@@ -51,7 +56,12 @@ export async function cmsLogin(
   }
 
   const session = await getCmsSession();
-  session.cmsUserId = user.id;
+  if (session.cmsSessionId) {
+    await revokeCmsSession(session.cmsSessionId);
+  }
+
+  const created = await createCmsSession(user.id);
+  session.cmsSessionId = created.id;
   await session.save();
 
   redirect(cmsPath());
@@ -59,8 +69,37 @@ export async function cmsLogin(
 
 export async function cmsLogout(): Promise<void> {
   const session = await getCmsSession();
+  if (session.cmsSessionId) {
+    await revokeCmsSession(session.cmsSessionId);
+  }
   session.destroy();
   redirect(cmsPath("login"));
+}
+
+export type CmsHeartbeatResult =
+  | { ok: true; expiresAt: string }
+  | { ok: false };
+
+/**
+ * Sliding-session keep-alive called by the CMS client activity monitor and on
+ * route changes. Touches `cms_sessions`, re-seals the cookie for another two
+ * hours and returns the new expiry so the browser can schedule auto-logout.
+ */
+export async function touchCmsSessionAction(): Promise<CmsHeartbeatResult> {
+  const session = await getCmsSession();
+  if (!session.cmsSessionId) return { ok: false };
+
+  const validated = await validateCmsSession(session.cmsSessionId, {
+    touch: true,
+  });
+
+  if (!validated) {
+    session.destroy();
+    return { ok: false };
+  }
+
+  await session.save();
+  return { ok: true, expiresAt: validated.expiresAt.toISOString() };
 }
 
 export type CmsFormState = {

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import CmsSessionKeepAlive from "@/features/cms/CmsSessionKeepAlive";
 import CmsShell from "@/features/cms/CmsShell";
 import { cmsBasePath, cmsPath } from "@/lib/cms/constants";
 import { getCurrentCmsUser } from "@/server/cms/guards";
@@ -27,11 +28,14 @@ export default async function CmsProtectedLayout({
   if (!basePath) redirect("/");
 
   return (
-    <CmsShell
-      basePath={basePath}
-      user={{ name: user.name, email: user.email, role: user.role }}
-    >
-      {children}
-    </CmsShell>
+    <>
+      <CmsSessionKeepAlive basePath={basePath} />
+      <CmsShell
+        basePath={basePath}
+        user={{ name: user.name, email: user.email, role: user.role }}
+      >
+        {children}
+      </CmsShell>
+    </>
   );
 }

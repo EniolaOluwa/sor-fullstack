@@ -21,16 +21,20 @@ Lugbe public website:
   `src/lib/church-site.ts` and `src/lib/church-pages.ts`; document registry lives in
   `src/lib/website/registry.ts`. Public UI lives in `src/features/church-site/`.
   `getWebsiteDoc()` in `src/server/services/website-content.ts` is the cached read used
-  by pages and `generateMetadata`; `src/lib/church-metadata.ts` applies the CMS
-  `settings.contentReady` `noindex` guard to every page. Images are hosted on Cloudinary
-  (`website_media`); newsletter signups are stored in `newsletter_subscribers` through
-  `src/server/services/newsletter.ts` and the public action in
-  `src/features/church-site/actions.ts`.
+  by pages and `generateMetadata` (static until CMS publish invalidates it);
+  `src/lib/church-metadata.ts` applies the CMS `settings.contentReady` `noindex` guard to
+  every page plus Church/WebPage/FAQ/Video JSON-LD. SEO editorial guidance lives in
+  `src/lib/website/seo.ts` and renders in the CMS editor's SEO panel. Images are hosted
+  on Cloudinary (`website_media`); newsletter signups are stored in
+  `newsletter_subscribers` through `src/server/services/newsletter.ts` and the public
+  action in `src/features/church-site/actions.ts`.
 - **Website CMS** (internal routes under `src/app/(cms)/cms/`, rewritten from the secret
   `CMS_PATH` slug; UI in `src/features/cms/`; `design.md` §4.6) — separate CMS accounts
-  (`cms_users`, `dlcf_cms_session` cookie, `CMS_SESSION_SECRET`), owner/editor roles,
-  schema-driven live-publishing editors with revision history, Cloudinary media library,
-  team management and owner-only subscriber export. Never linked, listed or indexed.
+  (`cms_users`, server-side sliding sessions in `cms_sessions`, `dlcf_cms_session`
+  cookie, `CMS_SESSION_SECRET`) that expire after two hours of inactivity, owner/editor
+  roles, schema-driven live-publishing editors with revision history and an SEO panel,
+  Cloudinary media library, team management and owner-only subscriber export. Never
+  linked, listed or indexed.
 - **Sound of Revival surfaces** — event companion app for the Baze University Chapel
   Thanksgiving Service concert. The Admin routes (`src/app/(admin)/admin/`) are
   authenticated organizers' CRUD and live controls; the earlier Audience and Display
@@ -47,6 +51,9 @@ Lugbe public website:
 ## Commands
 
 - `yarn dev` / `yarn build` / `yarn start` / `yarn lint`
+- `yarn build` runs `next build` then `scripts/verify-static.ts` (also available as
+  `yarn check:static`) — fails if any public page route is not fully static in the
+  prerender manifest
 - `yarn db:generate` — generate Drizzle migrations from `src/server/db/schema.ts`
 - `yarn db:migrate` — apply migrations
 - `yarn db:seed` — seed the event and first admin (reads `ADMIN_EMAIL`/`ADMIN_PASSWORD`)
@@ -115,10 +122,12 @@ Hard rules:
 
 - Cacheable reads: `'use cache'` + `cacheLife(...)` + `cacheTag(...)` in service
   functions (e.g. program list, song lyrics, posts, and `getWebsiteDoc()` tagged with
-  `website-content`).
+  `website-content` + `cacheLife("max")`).
 - Website CMS pages are request-time: layouts/pages call `await connection()` and set
-  `export const instant = false`; saves call `revalidateTag("website-content", "max")` so
-  public static pages refresh after publishing.
+  `export const instant = false`. Saves/restores call `updateTag("website-content")`
+  and `revalidatePath` for every public route (`src/features/cms/actions/content.ts`),
+  then warm all public URLs and `/sitemap.xml` via `after()` — no redeploy is needed and
+  the next render waits for fresh content instead of serving stale HTML.
 - Request-time reads (`cookies()`, `searchParams`, live `live_state` polling data) must
   sit behind `<Suspense>` boundaries or inside `'use cache: private'` helpers; the SOR
   admin and hidden CMS opt out with `instant = false` + `connection()`.
@@ -134,7 +143,11 @@ Hard rules:
 - SOR/Testimony admin sessions are iron-session encrypted cookies (`SESSION_SECRET`),
   checked by `requireAdmin()`.
 - The website CMS has its own session module (`src/server/cms/session.ts`, cookie
-  `dlcf_cms_session`, `CMS_SESSION_SECRET`) and its own `cms_users` table. SOR admin
+  `dlcf_cms_session`, `CMS_SESSION_SECRET`) and its own `cms_users` table. The cookie
+  carries only an opaque ID validated against `cms_sessions` with a sliding **2-hour
+  inactivity TTL** (`CMS_SESSION_TTL_SECONDS` in `src/lib/cms/constants.ts`): the client
+  keep-alive component records real activity at most once a minute, every Server Action
+  slides the window, and logout/account disable/password reset revoke sessions. SOR admin
   sessions never grant CMS access and CMS sessions never grant `/admin` access.
   `src/server/cms/guards.ts` exposes `getCurrentCmsUser()`, `requireCmsUser()` and
   `requireCmsOwner()`; CMS login is rate-limited.
@@ -153,7 +166,8 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
 
 - `DATABASE_URL` — Postgres connection string (details supplied per deployment)
 - `SESSION_SECRET` — iron-session password, ≥ 32 chars
-- `NEXT_PUBLIC_APP_URL` — public origin used in QR codes
+- `NEXT_PUBLIC_APP_URL` — public origin used in QR codes, canonical URLs, sitemap and
+  the post-publish static warm-up fetch (must be reachable from the server)
 - `MEDIA_DIR` — persistent directory for uploaded images (Dokploy volume)
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` —
   signed direct uploads for testimony videos (max 2 minutes) and website images
@@ -176,5 +190,8 @@ images to Cloudinary, creates the initial CMS owner and seeds missing website co
 without overwriting later CMS edits). Set `CMS_PATH`, `CMS_SESSION_SECRET`,
 `CMS_OWNER_*`, Cloudinary and existing env vars in the deployment environment; changing
 `CMS_PATH` moves the CMS entry URL immediately. Mount a persistent volume at `MEDIA_DIR`
-for uploads. `NEXT_PUBLIC_APP_URL` must be set at build time (it is baked into QR codes).
+for uploads. `NEXT_PUBLIC_APP_URL` must be set at build time (it is baked into QR codes)
+and must be reachable from the server so CMS publishes can warm rebuilt static pages.
+Single-instance deployments revalidate in place; if running multiple Next instances,
+configure distributed cache tag invalidation (or keep one instance).
 

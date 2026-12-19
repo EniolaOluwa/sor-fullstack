@@ -31,11 +31,14 @@ export default async function Page() {
     getWebsiteDoc(KEY),
     getSiteSettings(),
   ]);
-  const structuredData = buildSubpageStructuredData({
-    ...doc.meta,
-    path: ROUTE.path,
-    crumb: ROUTE.crumb,
-  });
+  const structuredData = buildSubpageStructuredData(
+    {
+      ...doc.meta,
+      path: ROUTE.path,
+      crumb: ROUTE.crumb,
+    },
+    { faq: doc.faq.items },
+  );
 
   return (
     <>

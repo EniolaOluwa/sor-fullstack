@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publicAppUrl } from "@/lib/urls";
+import { getWebsiteLastModified } from "@/server/services/website-content";
 
 const ROUTES: {
   path: string;
@@ -18,9 +19,13 @@ const ROUTES: {
 /** Public crawl map — DLCF Lugbe Region homepage and subpages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicAppUrl();
+  const lastModified = await getWebsiteLastModified();
+
+  const hasTimestamp = lastModified.getTime() > 0;
 
   return ROUTES.map(({ path, changeFrequency, priority }) => ({
-    url: `${base}${path}`,
+    url: `${base}${path || "/"}`,
+    ...(hasTimestamp ? { lastModified } : {}),
     changeFrequency,
     priority,
   }));

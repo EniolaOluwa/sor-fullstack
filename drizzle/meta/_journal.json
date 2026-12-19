@@ -64,6 +64,20 @@
       "when": 1797630980632,
       "tag": "0008_mushy_the_watchers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797646346604,
+      "tag": "0009_loose_madrox",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797647529564,
+      "tag": "0010_seo_defaults_upgrade",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { hash, compare } from "bcryptjs";
 import { db } from "../db/client";
-import { cmsUsers, type CmsRole } from "../db/schema";
+import { cmsSessions, cmsUsers, type CmsRole } from "../db/schema";
 
 export type PublicCmsUser = {
   id: string;
@@ -139,12 +139,17 @@ export async function setCmsUserActive(
     .set({ isActive, updatedAt: new Date() })
     .where(eq(cmsUsers.id, id));
 
+  if (!isActive) {
+    await db.delete(cmsSessions).where(eq(cmsSessions.userId, id));
+  }
+
   return { ok: true };
 }
 
 export async function resetCmsUserPassword(
   id: string,
   newPassword: string,
+  options: { revokeSessions?: boolean } = {},
 ): Promise<boolean> {
   const passwordHash = await hash(newPassword, 12);
   const [row] = await db
@@ -152,6 +157,11 @@ export async function resetCmsUserPassword(
     .set({ passwordHash, updatedAt: new Date() })
     .where(eq(cmsUsers.id, id))
     .returning({ id: cmsUsers.id });
+
+  if (row && options.revokeSessions !== false) {
+    await db.delete(cmsSessions).where(eq(cmsSessions.userId, id));
+  }
+
   return Boolean(row);
 }
 
@@ -183,6 +193,6 @@ export async function changeOwnCmsPassword(
   const ok = await compare(currentPassword, row.passwordHash);
   if (!ok) return { ok: false, error: "Current password is incorrect." };
 
-  await resetCmsUserPassword(id, newPassword);
+  await resetCmsUserPassword(id, newPassword, { revokeSessions: false });
   return { ok: true };
 }
