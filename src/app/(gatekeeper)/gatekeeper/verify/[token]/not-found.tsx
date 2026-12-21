@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 export default function GatekeeperVerifyNotFound() {
   return (
     <div className={styles.page}>
-      <GatekeeperPublicHeader />
+      <GatekeeperPublicHeader participant />
 
       <main className={styles.main}>
         <section className={styles.invalidCard} aria-labelledby="invalid-heading">
@@ -17,7 +17,7 @@ export default function GatekeeperVerifyNotFound() {
             ID card not recognised
           </h1>
           <p className={styles.note}>
-            This QR code does not match an active Gatekeeper registration. The
+            This QR code does not match an active retreat registration. The
             card may have been removed or the QR code may not be genuine.
           </p>
         </section>

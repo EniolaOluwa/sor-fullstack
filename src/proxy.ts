@@ -71,6 +71,7 @@ function isGatekeeperPublicPath(pathname: string): boolean {
   return (
     pathname === "/gatekeeper/login" ||
     pathname === "/gatekeeper/register" ||
+    pathname === "/gatekeeper/register/qr" ||
     pathname === "/gatekeeper/offline" ||
     pathname.startsWith("/gatekeeper/card/") ||
     pathname.startsWith("/gatekeeper/verify/")

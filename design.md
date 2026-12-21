@@ -271,9 +271,13 @@ surface — not the SOR admin system. Its route tree is wrapped in
 login, ID-card download and QR-verification pages use the photo-led hero → white
 overlapping panel rhythm and DCLM-blue pill CTAs; the public registration page shows
 the retreat flyer uncropped in a website media frame above the white form panel and
-does not expose a sign-in link. The protected dashboard PWA keeps a dense utility
-layout beside a website-style DCLM sidebar (with a compact mobile header, app tab bar
-and collapsible mobile metric breakdown).
+does not expose a sign-in link. Participant-facing registration, ID-card download and
+verification pages use DLCF Lugbe / retreat wording only; “Gatekeeper” is reserved for
+admin URLs, login, dashboard and scanner. `/gatekeeper/register/qr` is a public,
+static, projection-ready DLCF display with a large QR code pointing at the registration
+form. The protected dashboard PWA keeps a dense utility layout beside a website-style
+DCLM sidebar (with a compact mobile header, app tab bar and collapsible mobile metric
+breakdown).
 Gatekeeper uses the DLCF logo/wordmark with “Gatekeeper” as a product label, but does
 not mount the public `SiteHeader`/`SiteFooter` inside the portal. Its ID cards use the
 DCLM-950/900 dark band, DCLM-500 accent and a white QR tile. Do not style Gatekeeper

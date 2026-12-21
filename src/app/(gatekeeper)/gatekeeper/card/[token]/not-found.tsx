@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 export default function GatekeeperCardNotFound() {
   return (
     <div className={styles.page}>
-      <GatekeeperPublicHeader />
+      <GatekeeperPublicHeader participant />
       <main className={styles.notFound}>
         <span className={styles.notFoundIcon} aria-hidden="true">
           <IdCardIcon size={28} strokeWidth={2} />
@@ -13,7 +13,7 @@ export default function GatekeeperCardNotFound() {
         <h1 className={styles.notFoundTitle}>ID card not found</h1>
         <p className={styles.notFoundText}>
           This card link is not valid or the registration has been removed.
-          Please contact a gatekeeper to get your link again.
+          Please contact the registration desk to get your link again.
         </p>
       </main>
     </div>

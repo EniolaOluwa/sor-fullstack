@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { BadgeCheck } from "lucide-react";
 import GatekeeperPublicHeader from "@/features/gatekeeper/GatekeeperPublicHeader";
 import {
-  GATEKEEPER_BRAND,
   GATEKEEPER_THEME,
   gatekeeperGroupLabels,
 } from "@/lib/gatekeeper/constants";
@@ -13,7 +12,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Verify ID card",
-  description: `Verify a ${GATEKEEPER_BRAND} ID card.`,
+  description: "Verify a participant ID card for the retreat.",
 };
 
 export const instant = false;
@@ -29,14 +28,14 @@ export default async function GatekeeperVerifyPage({
 
   return (
     <div className={styles.page}>
-      <GatekeeperPublicHeader />
+      <GatekeeperPublicHeader participant />
 
       <main className={styles.main}>
         <section className={styles.validCard} aria-labelledby="verify-heading">
           <span className={styles.validIcon} aria-hidden="true">
             <BadgeCheck size={36} strokeWidth={2.1} />
           </span>
-          <p className={styles.status}>Valid Gatekeeper ID</p>
+          <p className={styles.status}>Valid Participant ID</p>
           <h1 id="verify-heading" className={styles.name}>
             {registration.fullName}
           </h1>

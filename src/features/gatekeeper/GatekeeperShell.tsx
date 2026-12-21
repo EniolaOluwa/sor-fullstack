@@ -9,6 +9,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  QrCode,
   ScanLine,
   Smartphone,
   Users,
@@ -19,6 +20,7 @@ import {
   GATEKEEPER_PWA_SCOPE,
   GATEKEEPER_REGISTRATIONS_PATH,
   GATEKEEPER_REGISTER_PATH,
+  GATEKEEPER_REGISTER_QR_PATH,
   GATEKEEPER_SCAN_PATH,
   GATEKEEPER_SERVICE_WORKER_PATH,
   GATEKEEPER_THEME,
@@ -231,6 +233,15 @@ export default function GatekeeperShell({
           {navItems
             .filter((item) => !item.mobileOnly)
             .map((item) => renderNavLink(item))}
+          <a
+            href={GATEKEEPER_REGISTER_QR_PATH}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.navLink}
+          >
+            <QrCode size={17} strokeWidth={2.1} aria-hidden="true" />
+            <span>Project QR</span>
+          </a>
         </nav>
 
         <div className={styles.sidebarFooter}>

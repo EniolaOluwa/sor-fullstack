@@ -9,6 +9,7 @@ import styles from "./GatekeeperBrand.module.css";
 type GatekeeperBrandProps = {
   className?: string;
   showTheme?: boolean;
+  showProduct?: boolean;
   tone?: "dark" | "light";
 };
 
@@ -20,6 +21,7 @@ type GatekeeperBrandProps = {
 export default function GatekeeperBrand({
   className,
   showTheme = true,
+  showProduct = true,
   tone = "dark",
 }: GatekeeperBrandProps) {
   return (
@@ -46,17 +48,19 @@ export default function GatekeeperBrand({
           <span className={styles.wordmarkLead}>DLCF</span>{" "}
           <span className={styles.wordmarkTail}>Lugbe</span>
         </span>
-        <span className={styles.product}>
-          <span>{GATEKEEPER_BRAND}</span>
-          {showTheme ? (
-            <>
-              <span className={styles.dot} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.theme}>{GATEKEEPER_THEME}</span>
-            </>
-          ) : null}
-        </span>
+        {showProduct ? (
+          <span className={styles.product}>
+            <span>{GATEKEEPER_BRAND}</span>
+            {showTheme ? (
+              <>
+                <span className={styles.dot} aria-hidden="true">
+                  ·
+                </span>
+                <span className={styles.theme}>{GATEKEEPER_THEME}</span>
+              </>
+            ) : null}
+          </span>
+        ) : null}
       </span>
     </span>
   );

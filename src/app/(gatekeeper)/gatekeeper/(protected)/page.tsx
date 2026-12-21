@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, QrCode } from "lucide-react";
 import CtaLink from "@/features/church-site/CtaLink";
 import RegistrationTable from "@/features/gatekeeper/RegistrationTable";
 import {
   GATEKEEPER_REGISTRATIONS_PATH,
   GATEKEEPER_REGISTER_PATH,
+  GATEKEEPER_REGISTER_QR_PATH,
   GATEKEEPER_THEME,
 } from "@/lib/gatekeeper/constants";
 import { formatDateOnly, lagosDateString } from "@/lib/gatekeeper/dates";
@@ -94,9 +95,20 @@ export default async function GatekeeperDashboardPage() {
             Registration overview for {GATEKEEPER_THEME}.
           </p>
         </div>
-        <CtaLink href={GATEKEEPER_REGISTRATIONS_PATH}>
-          View registrations
-        </CtaLink>
+        <div className={styles.headerActions}>
+          <CtaLink href={GATEKEEPER_REGISTRATIONS_PATH}>
+            View registrations
+          </CtaLink>
+          <a
+            href={GATEKEEPER_REGISTER_QR_PATH}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.qrLink}
+          >
+            <QrCode size={16} strokeWidth={2.1} aria-hidden="true" />
+            Project QR
+          </a>
+        </div>
       </header>
 
       <section

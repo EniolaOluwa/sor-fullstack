@@ -13,6 +13,7 @@ export const GATEKEEPER_PAGE_SIZE = 20;
 export const GATEKEEPER_BASE_PATH = "/gatekeeper";
 export const GATEKEEPER_LOGIN_PATH = "/gatekeeper/login";
 export const GATEKEEPER_REGISTER_PATH = "/gatekeeper/register";
+export const GATEKEEPER_REGISTER_QR_PATH = "/gatekeeper/register/qr";
 export const GATEKEEPER_OFFLINE_PATH = "/gatekeeper/offline";
 export const GATEKEEPER_REGISTRATIONS_PATH = "/gatekeeper/registrations";
 export const GATEKEEPER_SCAN_PATH = "/gatekeeper/scan";

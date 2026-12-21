@@ -124,7 +124,7 @@ async function renderCardPng(
   context.fillStyle = ink;
   context.globalAlpha = 0.72;
   context.font = `600 18px ${display}`;
-  context.fillText("GATEKEEPER ID", CARD_WIDTH - pad, 86);
+  context.fillText("PARTICIPANT ID", CARD_WIDTH - pad, 86);
   context.globalAlpha = 1;
   context.textAlign = "left";
 
@@ -226,7 +226,7 @@ export default function IdCard({ card }: IdCardProps) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `${card.registrationNumber}-gatekeeper-id.png`;
+      anchor.download = `${card.registrationNumber}-participant-id.png`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -243,13 +243,13 @@ export default function IdCard({ card }: IdCardProps) {
       <article
         ref={cardRef}
         className={styles.card}
-        aria-label={`Gatekeeper ID card for ${card.fullName}`}
+        aria-label={`Participant ID card for ${card.fullName}`}
       >
         <span className={styles.topBar} aria-hidden="true" />
 
         <header className={styles.header}>
           <span className={styles.brand}>DLCF Lugbe</span>
-          <span className={styles.kind}>Gatekeeper ID</span>
+          <span className={styles.kind}>Participant ID</span>
         </header>
 
         <div className={styles.body}>
@@ -273,7 +273,7 @@ export default function IdCard({ card }: IdCardProps) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={card.qrDataUrl}
-              alt={`QR code to verify ${card.fullName}'s ID card`}
+              alt={`QR code to verify ${card.fullName}'s participant ID card`}
               className={styles.qrImage}
             />
             <span className={styles.qrCaption}>Scan to verify</span>

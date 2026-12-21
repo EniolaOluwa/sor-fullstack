@@ -57,6 +57,10 @@ Lugbe public website:
   or store scan images. Dashboard overview metrics use submissions grouped by
   `created_at` in `Africa/Lagos` for registered-per-day, `arrival_date` for
   newcomers-per-day, female share, group distribution, and the five newest rows.
+  Participant-facing registration, ID-card and verification surfaces must not show the
+  Gatekeeper name; Gatekeeper branding stays on admin URLs/login/dashboard/scanner.
+  `/gatekeeper/register/qr` is a public static projection view generated with the
+  configured public registration URL.
 - **Sound of Revival surfaces** — event companion app for the Baze University Chapel
   Thanksgiving Service concert. The Admin routes (`src/app/(admin)/admin/`) are
   authenticated organizers' CRUD and live controls; the earlier Audience and Display

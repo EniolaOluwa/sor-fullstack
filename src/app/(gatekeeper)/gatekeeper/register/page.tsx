@@ -7,13 +7,13 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Register",
-  description: `Register for ${GATEKEEPER_THEME} and get your Gatekeeper ID card.`,
+  description: `Register for ${GATEKEEPER_THEME} and get your retreat ID card.`,
 };
 
 export default function GatekeeperRegisterPage() {
   return (
     <div className={styles.page}>
-      <GatekeeperPublicHeader />
+      <GatekeeperPublicHeader participant />
 
       <main className={styles.main}>
         <header className={styles.intro}>
@@ -30,7 +30,7 @@ export default function GatekeeperRegisterPage() {
 
         <section className={styles.card} aria-labelledby="registration-heading">
           <div className={styles.cardHead}>
-            <p className={styles.cardKicker}>Gatekeeper</p>
+            <p className={styles.cardKicker}>Retreat registration</p>
             <h2 id="registration-heading" className={styles.cardTitle}>
               Participant registration
             </h2>
@@ -43,7 +43,7 @@ export default function GatekeeperRegisterPage() {
         </section>
 
         <p className={styles.foot}>
-          DLCF Lugbe · Gatekeeper · {GATEKEEPER_THEME}
+          DLCF Lugbe · {GATEKEEPER_THEME}
         </p>
       </main>
     </div>

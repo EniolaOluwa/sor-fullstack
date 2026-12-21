@@ -5,10 +5,13 @@ import styles from "./GatekeeperPublicHeader.module.css";
 
 type GatekeeperPublicHeaderProps = {
   action?: ReactNode;
+  /** Participant-facing pages show the DLCF Lugbe brand only, without Gatekeeper wording. */
+  participant?: boolean;
 };
 
 export default function GatekeeperPublicHeader({
   action,
+  participant = false,
 }: GatekeeperPublicHeaderProps) {
   return (
     <header className={styles.header}>
@@ -16,9 +19,13 @@ export default function GatekeeperPublicHeader({
         <Link
           href="/gatekeeper/register"
           className={styles.brandLink}
-          aria-label="DLCF Lugbe Gatekeeper registration"
+          aria-label={
+            participant
+              ? "DLCF Lugbe retreat registration"
+              : "DLCF Lugbe Gatekeeper registration"
+          }
         >
-          <GatekeeperBrand />
+          <GatekeeperBrand showProduct={!participant} />
         </Link>
         {action ? <div className={styles.action}>{action}</div> : null}
       </div>
