@@ -5,6 +5,7 @@ import {
   normalizeCmsSlug,
 } from "@/lib/cms/constants";
 import { SESSION_COOKIE_NAME } from "@/server/auth/constants";
+import { GATEKEEPER_SESSION_COOKIE_NAME } from "@/server/gatekeeper/constants";
 
 /**
  * Proxy responsibilities:
@@ -43,6 +44,48 @@ function notFoundResponse(): NextResponse {
   });
 }
 
+function withGatekeeperHeaders(
+  response: NextResponse,
+  privateResponse: boolean,
+): NextResponse {
+  response.headers.set(
+    "X-Robots-Tag",
+    "noindex, nofollow, noarchive, nosnippet, noimageindex",
+  );
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+
+  if (privateResponse) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    response.headers.set("X-Frame-Options", "DENY");
+  }
+
+  return response;
+}
+
+function isGatekeeperPath(pathname: string): boolean {
+  return pathname === "/gatekeeper" || pathname.startsWith("/gatekeeper/");
+}
+
+function isGatekeeperPublicPath(pathname: string): boolean {
+  return (
+    pathname === "/gatekeeper/login" ||
+    pathname === "/gatekeeper/register" ||
+    pathname === "/gatekeeper/offline" ||
+    pathname.startsWith("/gatekeeper/card/") ||
+    pathname.startsWith("/gatekeeper/verify/")
+  );
+}
+
+function isGatekeeperPrivateResponse(pathname: string): boolean {
+  return (
+    pathname.startsWith("/gatekeeper/card/") ||
+    pathname.startsWith("/gatekeeper/verify/") ||
+    pathname === "/gatekeeper/login" ||
+    !isGatekeeperPublicPath(pathname)
+  );
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -65,6 +108,28 @@ export function proxy(request: NextRequest) {
     }
 
     return NextResponse.next();
+  }
+
+  // --- Gatekeeper portal + public card/verification pages ------------------
+  if (isGatekeeperPath(pathname)) {
+    const privateResponse = isGatekeeperPrivateResponse(pathname);
+
+    if (isGatekeeperPublicPath(pathname)) {
+      return withGatekeeperHeaders(NextResponse.next(), privateResponse);
+    }
+
+    const hasGatekeeperSession =
+      request.cookies.has(SESSION_COOKIE_NAME) ||
+      request.cookies.has(GATEKEEPER_SESSION_COOKIE_NAME);
+
+    if (!hasGatekeeperSession) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/gatekeeper/login";
+      url.search = "";
+      return withGatekeeperHeaders(NextResponse.redirect(url), true);
+    }
+
+    return withGatekeeperHeaders(NextResponse.next(), privateResponse);
   }
 
   // --- Internal CMS route is never reachable directly ----------------------

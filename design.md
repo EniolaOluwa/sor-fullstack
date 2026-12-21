@@ -263,6 +263,27 @@ the Testimony admin surface `data-surface="testimony"` (§4.5).
   `events.upcoming.items` start empty — their grids appear once real entries are added.
   Never invent sermons, events, leaders or bank details.
 
+**Gatekeeper portal**
+
+The retreat registration portal at `/gatekeeper` shares this DLCF Lugbe website
+surface — not the SOR admin system. Its route tree is wrapped in
+`data-surface="dlcf-site"` and loads the same Montserrat face: public registration,
+login, ID-card download and QR-verification pages use the photo-led hero → white
+overlapping panel rhythm and DCLM-blue pill CTAs; the public registration page shows
+the retreat flyer uncropped in a website media frame above the white form panel and
+does not expose a sign-in link. The protected dashboard PWA keeps a dense utility
+layout beside a website-style DCLM sidebar (with a compact mobile header, app tab bar
+and collapsible mobile metric breakdown).
+Gatekeeper uses the DLCF logo/wordmark with “Gatekeeper” as a product label, but does
+not mount the public `SiteHeader`/`SiteFooter` inside the portal. Its ID cards use the
+DCLM-950/900 dark band, DCLM-500 accent and a white QR tile. Do not style Gatekeeper
+with SOR navy/gold/cream tokens, SOR `Button`/`Badge`, or non-website fonts. The
+dashboard overview is limited to registered-per-day, female percentage, newcomers per
+day, group distribution pie chart and the five newest registrations. The mobile tab bar
+adds a scanner at `/gatekeeper/scan`: the QR is decoded on-device from camera frames or
+a chosen photo, and only the QR token is validated server-side against the database —
+images are never uploaded or saved.
+
 **Motion and interaction**
 
 - Header is transparent over the hero and switches to translucent white with blur after

@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -20,6 +21,11 @@ import {
  */
 
 import type { WebsiteDocContent } from "../../lib/website/schema";
+import {
+  gatekeeperGroupValues,
+  gatekeeperSexValues,
+  gatekeeperSmsStatusValues,
+} from "../../lib/gatekeeper/constants";
 
 export const liveModeValues = ["idle", "program", "song", "qr"] as const;
 export const liveModeEnum = pgEnum("live_mode", liveModeValues);
@@ -31,6 +37,19 @@ export type CmsRole = (typeof cmsRoleValues)[number];
 
 export const testimonyKindValues = ["text", "video"] as const;
 export const testimonyKindEnum = pgEnum("testimony_kind", testimonyKindValues);
+
+export const gatekeeperSexEnum = pgEnum(
+  "gatekeeper_sex",
+  gatekeeperSexValues,
+);
+export const gatekeeperGroupEnum = pgEnum(
+  "gatekeeper_group",
+  gatekeeperGroupValues,
+);
+export const gatekeeperSmsStatusEnum = pgEnum(
+  "gatekeeper_sms_status",
+  gatekeeperSmsStatusValues,
+);
 
 export type LyricSection = {
   type: "verse" | "chorus" | "bridge" | "tag" | "intro" | "outro" | "recitation";
@@ -269,6 +288,49 @@ export const newsletterSubscribers = pgTable(
       .defaultNow(),
   },
   (t) => [index("newsletter_subscribers_created_at_idx").on(t.createdAt)],
+);
+
+/**
+ * Gatekeeper retreat registrations. Kept separate from SOR events, Testimony
+ * and the website CMS. Phone numbers are stored as 11 local digits and are
+ * unique so one number cannot trigger repeated welcome SMS.
+ */
+export const gatekeeperRegistrations = pgTable(
+  "gatekeeper_registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationNumber: text("registration_number").notNull().unique(),
+    fullName: text("full_name").notNull(),
+    sex: gatekeeperSexEnum("sex").notNull(),
+    group: gatekeeperGroupEnum("group").notNull(),
+    campus: text("campus").notNull(),
+    phone: text("phone").notNull().unique(),
+    email: text("email").notNull(),
+    arrivalDate: date("arrival_date", { mode: "string" }).notNull(),
+    /** Bearer token for the public "download my ID card" link. */
+    cardToken: text("card_token").notNull().unique(),
+    /** Bearer token embedded in the ID card QR for public verification. */
+    verifyToken: text("verify_token").notNull().unique(),
+    smsStatus: gatekeeperSmsStatusEnum("sms_status")
+      .notNull()
+      .default("not_configured"),
+    smsMessageId: text("sms_message_id"),
+    smsError: text("sms_error"),
+    smsAttempts: integer("sms_attempts").notNull().default(0),
+    smsSentAt: timestamp("sms_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("gatekeeper_registrations_arrival_idx").on(t.arrivalDate),
+    index("gatekeeper_registrations_group_idx").on(t.group),
+    index("gatekeeper_registrations_created_idx").on(t.createdAt),
+    index("gatekeeper_registrations_sms_idx").on(t.smsStatus),
+  ],
 );
 
 /*

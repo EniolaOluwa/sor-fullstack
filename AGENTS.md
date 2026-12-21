@@ -35,6 +35,28 @@ Lugbe public website:
   roles, schema-driven live-publishing editors with revision history and an SEO panel,
   Cloudinary media library, team management and owner-only subscriber export. Never
   linked, listed or indexed.
+- **Gatekeeper portal** (`/gatekeeper`, public form `/gatekeeper/register`, public ID
+  card `/gatekeeper/card/[token]`, public QR verification `/gatekeeper/verify/[token]`)
+  — retreat registration and check-in for Fresh Focus on Jesus Our Redeemer. Uses its
+  own `gatekeeper_registrations` table, services and feature code, kept separate from
+  SOR, Testimony and the CMS. Existing SOR admins/superadmins use their normal session;
+  the optional env-only account signs in at `/gatekeeper/login` with a separate
+  `gatekeeper_session`. Only superadmins and the env account may delete registrations or
+  export CSV (enforced in actions and the export route). Registration numbers are
+  `FFJ-NNN-NNN-NNN`; card links and QR verification use separate unguessable bearer
+  tokens. Welcome SMS is best-effort through KudiSMS (never blocks registration). The
+  protected dashboard is an installable PWA; its service worker
+  (`public/gatekeeper-sw.js`) may cache only the data-free offline page and static
+  build assets — never dashboard/card/verify HTML, RSC payloads, CSV or action results.
+  All Gatekeeper UI follows the DLCF Lugbe website surface (`data-surface="dlcf-site"`,
+  DCLM blue, shared Montserrat, website radii/shadows/pill CTAs) via its own website
+  primitives; do not introduce SOR navy/gold tokens, SOR `Button`/`Badge`, or a separate
+  visual system. The mobile bottom nav exposes `/gatekeeper/scan`: QR camera frames and
+  uploaded photos are decoded locally in the browser (jsQR), and only the decoded QR
+  payload is sent to a guarded Server Action for lookup by `verify_token`. Never upload
+  or store scan images. Dashboard overview metrics use submissions grouped by
+  `created_at` in `Africa/Lagos` for registered-per-day, `arrival_date` for
+  newcomers-per-day, female share, group distribution, and the five newest rows.
 - **Sound of Revival surfaces** — event companion app for the Baze University Chapel
   Thanksgiving Service concert. The Admin routes (`src/app/(admin)/admin/`) are
   authenticated organizers' CRUD and live controls; the earlier Audience and Display
@@ -57,7 +79,8 @@ Lugbe public website:
   prerender manifest
 - `yarn db:generate` — generate Drizzle migrations from `src/server/db/schema.ts`
 - `yarn db:migrate` — apply migrations
-- `yarn db:seed` — seed the event and first admin (reads `ADMIN_EMAIL`/`ADMIN_PASSWORD`)
+- `yarn db:seed` — seed the event and first admin as a `superadmin` (reads
+  `ADMIN_EMAIL`/`ADMIN_PASSWORD`)
 - `yarn cms:seed` — upload `public/site/*` to Cloudinary, seed the first CMS owner and
   populate missing `website_content` documents/revisions (never overwrites CMS edits)
 
@@ -79,14 +102,17 @@ src/
   app/(cms)/cms/               # Hidden website CMS internals (direct /cms returns 404; reached via CMS_PATH rewrite)
   app/(testimony|testimony-admin)/ # Public Testimony page (public site shell) + isolated standalone admin
   app/(admin)/admin/           # Sound of Revival admin routes
+  app/(gatekeeper)/gatekeeper/ # Gatekeeper portal: public form/card/verify + protected PWA dashboard
   server/                      # 'server-only' — the ONLY place that touches the DB
-    db/schema.ts               # single source of truth: tables, types, relations (incl. cms_* and website_*)
-    services/*.ts              # all queries and mutations live here (website-content, website-media, cms-users, newsletter, …)
+    db/schema.ts               # single source of truth: tables, types, relations (incl. gatekeeper_*, cms_* and website_*)
+    services/*.ts              # all queries and mutations live here (gatekeeper, website-content, cms-users, …)
+    gatekeeper/                # Gatekeeper env/session config, guards, QR/card builder
     cms/                       # separate CMS session + guards (getCurrentCmsUser, requireCmsUser, requireCmsOwner)
     auth/                      # SOR/Testimony session (iron-session), requireAdmin(), password hashing
     cloudinary.ts              # signed uploads/verification for testimony videos + website images
   components/ui/               # prop-driven primitives reused by the SOR surfaces
-  features/*/                  # feature components and hooks (church-site, cms, testimony, …)
+  features/*/                  # feature components and hooks (gatekeeper, church-site, cms, testimony, …)
+  lib/gatekeeper/              # shared Gatekeeper constants, dates, phone, filters and URL helpers
   lib/website/                 # shared website content schemas, JSON-schema editor helpers, registry, nav, placeholders, media types
   lib/                         # pure helpers, metadata builders, site config, content defaults/seed source
   styles/tokens.css            # the only place raw design values exist
@@ -100,9 +126,11 @@ Hard rules:
   actions use the separate `requireCmsUser()` / `requireCmsOwner()` guards (`requireCmsOwner`
   for team management, subscriber data/export and the `contentReady` toggle). Actions
   live next to their feature and delegate to a service. Public pages are read-only. Only
-  two public writers exist, both schema-validated, honeypot-guarded and IP-rate-limited:
-  Testimony submissions (`features/testimony/actions.ts`) and the homepage newsletter
-  (`features/church-site/actions.ts`).
+  three public writers exist, all schema-validated, honeypot-guarded and IP-rate-limited:
+  Testimony submissions (`features/testimony/actions.ts`), the homepage newsletter
+  (`features/church-site/actions.ts`), and Gatekeeper registration
+  (`features/gatekeeper/actions/registrations.ts`). Gatekeeper delete/export actions and
+  routes must also check `actorCanDeleteOrExport`; hiding UI is never sufficient.
 - Website content documents are validated by the shared Zod contracts in
   `src/lib/website/schema.ts` (the JSONB columns are typed from their inferred types);
   never trust raw CMS payloads or write content without parsing. SOR/Testimony tables
@@ -174,7 +202,15 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
   signed direct uploads for testimony videos (max 2 minutes) and website images
   (`dlcf-website/` folder, JPEG/PNG/WebP/AVIF, ≤ 10 MB). Browser uploads go straight
   to Cloudinary; the server verifies the asset via the Admin API.
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used by `yarn db:seed`
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` — used by `yarn db:seed`; the admin account is the
+  `superadmin` and can delete/export in the Gatekeeper portal
+- `GATEKEEPER_ADMIN_EMAIL`, `GATEKEEPER_ADMIN_PASSWORD`, optional
+  `GATEKEEPER_ADMIN_NAME` — dedicated Gatekeeper-only admin account. Signs in at
+  `/gatekeeper/login` and can delete/export, but cannot access `/admin`. Disabled when
+  email or password is unset.
+- `KUDISMS_API_TOKEN`, `KUDISMS_SENDER_ID`, optional `KUDISMS_BASE_URL` (default
+  `https://my.kudisms.net/api`) — best-effort Gatekeeper welcome SMS through KudiSMS
+  corporate SMS. If unset, registrations still succeed and are marked `not_configured`.
 - `CMS_PATH` — unguessable single URL segment for the hidden CMS (8–64 chars,
   `[A-Za-z0-9_-]`); e.g. `manage-<random-12-chars>`. Unset/invalid disables the CMS.
   Never commit the real value or add it to robots.txt/sitemap.

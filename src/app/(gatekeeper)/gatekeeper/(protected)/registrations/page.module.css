@@ -1,0 +1,283 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--color-dclm-700);
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 700;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, var(--site-display-md));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--site-tracking-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.primaryLink,
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    border-color var(--dur-base) var(--site-ease-out);
+}
+
+.primaryLink {
+  border-color: var(--color-dclm-600);
+  background-color: var(--color-dclm-600);
+  color: var(--site-on-dark);
+  box-shadow: var(--site-shadow-cta);
+}
+
+.primaryLink:hover {
+  border-color: var(--color-dclm-700);
+  background-color: var(--color-dclm-700);
+}
+
+.secondaryLink {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-dclm-700);
+}
+
+.secondaryLink:hover {
+  border-color: var(--color-dclm-600);
+  background-color: var(--color-dclm-50);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(120px, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--site-radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--site-shadow-card);
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.filterLabel {
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchWrap svg {
+  position: absolute;
+  left: var(--space-3);
+  color: var(--color-dclm-600);
+  pointer-events: none;
+}
+
+.searchWrap .filterInput {
+  padding-left: var(--space-8);
+}
+
+.filterInput {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.filterInput:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-color: var(--color-dclm-600);
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.applyButton {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-dclm-600);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-dclm-600);
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--site-shadow-cta);
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    border-color var(--dur-base) var(--site-ease-out);
+}
+
+.applyButton:hover {
+  border-color: var(--color-dclm-700);
+  background-color: var(--color-dclm-700);
+}
+
+.clearLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-dclm-700);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.clearLink:hover {
+  background-color: var(--color-dclm-50);
+  color: var(--color-dclm-800);
+}
+
+.range {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-6);
+  border: 1px dashed var(--color-dclm-200);
+  border-radius: var(--site-radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--site-shadow-card);
+}
+
+.emptyTitle {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--site-title);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: var(--site-tracking-display);
+  text-transform: uppercase;
+}
+
+.emptyText {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+@media (max-width: 1180px) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .searchField {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .headerActions,
+  .headerActions > a {
+    width: 100%;
+  }
+
+  .headerActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+
+  .filterActions {
+    justify-content: space-between;
+  }
+
+  .applyButton {
+    flex: 1;
+  }
+
+  .empty {
+    padding: var(--space-8) var(--space-5);
+  }
+}
