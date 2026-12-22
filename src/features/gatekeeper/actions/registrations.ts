@@ -20,7 +20,14 @@ import {
   updateGatekeeperRegistration,
   type GatekeeperRegistration,
 } from "@/server/services/gatekeeper";
-import { sendGatekeeperWelcomeSms } from "@/server/services/gatekeeper-sms";
+import {
+  processGatekeeperEmailQueue,
+  resendGatekeeperEmail,
+} from "@/server/services/gatekeeper-email";
+import {
+  processGatekeeperGroupSmsQueue,
+  resendGatekeeperGroupSms,
+} from "@/server/services/gatekeeper-sms";
 import {
   gatekeeperAdminUpdateSchema,
   gatekeeperRegistrationInputSchema,
@@ -76,17 +83,27 @@ function fieldErrorsFrom(issues: { path: PropertyKey[]; message: string }[]) {
   return fieldErrors;
 }
 
-function scheduleWelcomeSms(
-  registration: Pick<
-    GatekeeperRegistration,
-    "id" | "fullName" | "registrationNumber" | "cardToken" | "phone"
-  >,
+function scheduleAssignmentMessages(
+  registration: Pick<GatekeeperRegistration, "id">,
 ): void {
   after(async () => {
-    try {
-      await sendGatekeeperWelcomeSms(registration);
-    } catch {
-      console.error("Gatekeeper welcome SMS failed to record its result.");
+    const results = await Promise.allSettled([
+      processGatekeeperGroupSmsQueue({
+        limit: 1,
+        registrationId: registration.id,
+      }),
+      processGatekeeperEmailQueue({
+        limit: 1,
+        registrationId: registration.id,
+      }),
+    ]);
+    for (const result of results) {
+      if (result.status === "rejected") {
+        console.error(
+          "Gatekeeper assignment message failed to record its result.",
+          result.reason instanceof Error ? result.reason.message : "",
+        );
+      }
     }
   });
 }
@@ -152,14 +169,18 @@ export async function registerGatekeeperAction(
     }
 
     const { registration } = result;
-    if (registration.smsStatus === "pending") {
-      scheduleWelcomeSms(registration);
+    if (
+      registration.groupSmsStatus === "pending" ||
+      registration.emailStatus === "pending"
+    ) {
+      scheduleAssignmentMessages(registration);
     }
 
     const card = await buildGatekeeperCardData(registration);
     return {
       status: "success",
-      message: "Registration complete. Your ID card is ready.",
+      message:
+        "Registration complete. Your Bible study group has been assigned and your ID card is ready.",
       card,
     };
   } catch (error) {
@@ -265,22 +286,23 @@ export async function resendGatekeeperWelcomeSmsAction(
   }
 
   if (
-    registration.smsStatus === "pending" &&
+    (registration.groupSmsStatus === "pending" ||
+      registration.groupSmsStatus === "sending") &&
     Date.now() - registration.updatedAt.getTime() < 2 * 60 * 1000
   ) {
     return {
       status: "error",
-      message: "A welcome SMS is already being sent for this registration.",
+      message: "An SMS is already being sent for this registration.",
     };
   }
 
   if (
-    registration.smsSentAt &&
-    Date.now() - registration.smsSentAt.getTime() < 60 * 1000
+    registration.groupSmsSentAt &&
+    Date.now() - registration.groupSmsSentAt.getTime() < 60 * 1000
   ) {
     return {
       status: "error",
-      message: "Please wait a minute before resending the welcome SMS.",
+      message: "Please wait a minute before resending the SMS.",
     };
   }
 
@@ -293,16 +315,17 @@ export async function resendGatekeeperWelcomeSmsAction(
     };
   }
 
-  const status = await sendGatekeeperWelcomeSms(registration);
+  const status = await resendGatekeeperGroupSms(registration.id);
   refresh();
 
   switch (status) {
     case "accepted":
-      return { status: "success", message: "Welcome SMS sent to KudiSMS." };
+      return { status: "success", message: "SMS sent to KudiSMS." };
     case "not_configured":
       return {
         status: "error",
-        message: "KudiSMS is not configured, so no SMS was sent.",
+        message:
+          "KudiSMS or the programme link is not configured, so no SMS was sent.",
       };
     case "failed":
       return {
@@ -312,7 +335,83 @@ export async function resendGatekeeperWelcomeSmsAction(
     default:
       return {
         status: "error",
-        message: "The welcome SMS is still pending. Check again shortly.",
+        message: "The SMS is still pending. Check again shortly.",
+      };
+  }
+}
+
+export async function resendGatekeeperEmailAction(
+  _prevState: GatekeeperResendState,
+  formData: FormData,
+): Promise<GatekeeperResendState> {
+  let actor;
+  try {
+    actor = await requireGatekeeperActor();
+  } catch {
+    return {
+      status: "error",
+      message: "Your session has expired. Sign in again.",
+    };
+  }
+  void actor;
+
+  const id = formString(formData, "id");
+  const registration = await getGatekeeperRegistrationById(id);
+  if (!registration) {
+    return { status: "error", message: "Registration not found." };
+  }
+
+  if (
+    (registration.emailStatus === "pending" ||
+      registration.emailStatus === "sending") &&
+    Date.now() - registration.updatedAt.getTime() < 2 * 60 * 1000
+  ) {
+    return {
+      status: "error",
+      message: "An email is already being sent for this registration.",
+    };
+  }
+
+  if (
+    registration.emailSentAt &&
+    Date.now() - registration.emailSentAt.getTime() < 60 * 1000
+  ) {
+    return {
+      status: "error",
+      message: "Please wait a minute before resending the email.",
+    };
+  }
+
+  if (
+    !takeRateLimitToken(`gatekeeper:email:${registration.id}`, 3, 10 * 60 * 1000)
+  ) {
+    return {
+      status: "error",
+      message: "Too many resend attempts. Try again in a few minutes.",
+    };
+  }
+
+  const status = await resendGatekeeperEmail(registration.id);
+  refresh();
+
+  switch (status) {
+    case "accepted":
+      return { status: "success", message: "Email sent to Resend." };
+    case "not_configured":
+      return {
+        status: "error",
+        message:
+          "Resend or the programme link is not configured, so no email was sent.",
+      };
+    case "failed":
+      return {
+        status: "error",
+        message: "Resend did not accept the email. Check the status below.",
+      };
+    default:
+      return {
+        status: "error",
+        message: "The email is still pending. Check again shortly.",
       };
   }
 }

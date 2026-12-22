@@ -2,15 +2,21 @@ import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import {
   and,
+  asc,
   count,
   desc,
   eq,
   ilike,
+  inArray,
+  isNull,
+  lt,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
 import {
+  gatekeeperBibleStudyGroupLabel,
+  gatekeeperBibleStudyGroupValues,
   gatekeeperGroupLabels,
   gatekeeperGroupValues,
   GATEKEEPER_ID_PREFIX,
@@ -22,7 +28,11 @@ import type {
 } from "@/lib/gatekeeper/filters";
 import { db } from "../db/client";
 import { gatekeeperRegistrations } from "../db/schema";
-import { getKudiSmsConfig } from "../gatekeeper/config";
+import {
+  getGatekeeperProgramUrl,
+  getKudiSmsConfig,
+  getResendConfig,
+} from "../gatekeeper/config";
 import type { GatekeeperRegistrationInput } from "../validation";
 
 export type GatekeeperRegistration =
@@ -79,7 +89,12 @@ function buildWhere(filters: GatekeeperListFilters): SQL | undefined {
     );
   }
   if (filters.smsStatus) {
-    conditions.push(eq(gatekeeperRegistrations.smsStatus, filters.smsStatus));
+    conditions.push(
+      eq(gatekeeperRegistrations.groupSmsStatus, filters.smsStatus),
+    );
+  }
+  if (filters.emailStatus) {
+    conditions.push(eq(gatekeeperRegistrations.emailStatus, filters.emailStatus));
   }
 
   return conditions.length ? and(...conditions) : undefined;
@@ -98,6 +113,24 @@ export type CreateGatekeeperRegistrationResult =
   | { ok: true; registration: GatekeeperRegistration }
   | { ok: false; reason: "phone_exists" };
 
+/** Serialises Bible-study-group allocation across concurrent registrations. */
+const GATEKEEPER_BIBLE_GROUP_LOCK = 736492011;
+
+function pickBalancedBibleStudyGroup(counts: Map<number, number>): number {
+  let selected = 1;
+  let smallest = Number.POSITIVE_INFINITY;
+
+  for (const group of gatekeeperBibleStudyGroupValues) {
+    const size = counts.get(group) ?? 0;
+    if (size < smallest) {
+      smallest = size;
+      selected = group;
+    }
+  }
+
+  return selected;
+}
+
 export async function createGatekeeperRegistration(
   input: GatekeeperRegistrationInput,
 ): Promise<CreateGatekeeperRegistrationResult> {
@@ -105,23 +138,67 @@ export async function createGatekeeperRegistration(
     return { ok: false, reason: "phone_exists" };
   }
 
-  const smsConfigured = Boolean(getKudiSmsConfig());
+  const programUrl = getGatekeeperProgramUrl();
+  const smsReady = Boolean(getKudiSmsConfig()) && Boolean(programUrl);
+  const emailReady = Boolean(getResendConfig()) && Boolean(programUrl);
   let lastError: unknown;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
-      const [registration] = await db
-        .insert(gatekeeperRegistrations)
-        .values({
-          ...input,
-          registrationNumber: generateRegistrationNumber(),
-          cardToken: randomToken(),
-          verifyToken: randomToken(),
-          smsStatus: smsConfigured ? "pending" : "not_configured",
-        })
-        .returning();
+      const result = await db.transaction(async (tx) => {
+        // The lock is held until commit, so the count and insert below see a
+        // stable snapshot and parallel registrations cannot pick the same gap.
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(${GATEKEEPER_BIBLE_GROUP_LOCK})`,
+        );
 
-      return { ok: true, registration };
+        const [existingPhone] = await tx
+          .select({ id: gatekeeperRegistrations.id })
+          .from(gatekeeperRegistrations)
+          .where(eq(gatekeeperRegistrations.phone, input.phone))
+          .limit(1);
+        if (existingPhone) {
+          return { ok: false, reason: "phone_exists" } as const;
+        }
+
+        let bibleStudyGroup: number | null = null;
+        if (input.group !== "invitee") {
+          const groupRows = await tx
+            .select({
+              group: gatekeeperRegistrations.bibleStudyGroup,
+              value: count(),
+            })
+            .from(gatekeeperRegistrations)
+            .groupBy(gatekeeperRegistrations.bibleStudyGroup);
+          const groupCounts = new Map<number, number>();
+          for (const row of groupRows) {
+            if (row.group !== null) {
+              groupCounts.set(row.group, Number(row.value));
+            }
+          }
+          bibleStudyGroup = pickBalancedBibleStudyGroup(groupCounts);
+        }
+        const [registration] = await tx
+          .insert(gatekeeperRegistrations)
+          .values({
+            ...input,
+            bibleStudyGroup,
+            registrationNumber: generateRegistrationNumber(),
+            cardToken: randomToken(),
+            verifyToken: randomToken(),
+            smsStatus: smsReady ? "pending" : "not_configured",
+            groupSmsStatus: smsReady ? "pending" : "not_configured",
+            emailStatus: emailReady ? "pending" : "not_configured",
+          })
+          .returning();
+
+        return { ok: true, registration } as const;
+      });
+
+      if (!result.ok) {
+        return { ok: false, reason: "phone_exists" };
+      }
+      return { ok: true, registration: result.registration };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
 
@@ -287,6 +364,12 @@ export type GatekeeperGroupCount = {
   percent: number;
 };
 
+export type GatekeeperBibleGroupCount = {
+  group: number;
+  label: string;
+  count: number;
+};
+
 export type GatekeeperStats = {
   /** All registrations — used as the denominator for shares. */
   total: number;
@@ -298,6 +381,7 @@ export type GatekeeperStats = {
   /** Arrivals grouped by the selected Date of Arrival. */
   arrivalsByDay: GatekeeperDailyCount[];
   byGroup: GatekeeperGroupCount[];
+  byBibleStudyGroup: GatekeeperBibleGroupCount[];
 };
 
 /**
@@ -325,8 +409,14 @@ function allocateGroupPercents(counts: number[], total: number): number[] {
 export async function getGatekeeperStats(): Promise<GatekeeperStats> {
   const registeredDay = sql<string>`to_char(${gatekeeperRegistrations.createdAt} AT TIME ZONE 'Africa/Lagos', 'YYYY-MM-DD')`;
 
-  const [totalRow, sexRows, registeredRows, arrivalRows, groupRows] =
-    await Promise.all([
+  const [
+    totalRow,
+    sexRows,
+    registeredRows,
+    arrivalRows,
+    groupRows,
+    bibleGroupRows,
+  ] = await Promise.all([
       db.select({ value: count() }).from(gatekeeperRegistrations),
       db
         .select({
@@ -358,6 +448,13 @@ export async function getGatekeeperStats(): Promise<GatekeeperStats> {
         })
         .from(gatekeeperRegistrations)
         .groupBy(gatekeeperRegistrations.group),
+      db
+        .select({
+          group: gatekeeperRegistrations.bibleStudyGroup,
+          value: count(),
+        })
+        .from(gatekeeperRegistrations)
+        .groupBy(gatekeeperRegistrations.bibleStudyGroup),
     ]);
 
   const total = Number(totalRow[0]?.value ?? 0);
@@ -385,6 +482,19 @@ export async function getGatekeeperStats(): Promise<GatekeeperStats> {
     }),
   );
 
+  const bibleGroupCounts = new Map<number, number>();
+  for (const row of bibleGroupRows) {
+    if (row.group !== null) {
+      bibleGroupCounts.set(row.group, Number(row.value));
+    }
+  }
+  const byBibleStudyGroup: GatekeeperBibleGroupCount[] =
+    gatekeeperBibleStudyGroupValues.map((group) => ({
+      group,
+      label: gatekeeperBibleStudyGroupLabel(group),
+      count: bibleGroupCounts.get(group) ?? 0,
+    }));
+
   return {
     total,
     femaleCount,
@@ -398,44 +508,210 @@ export async function getGatekeeperStats(): Promise<GatekeeperStats> {
       count: Number(row.value),
     })),
     byGroup,
+    byBibleStudyGroup,
   };
 }
 
-/** Marks an SMS attempt as in flight and increments the attempt counter. */
-export async function beginGatekeeperSmsAttempt(
-  id: string,
-): Promise<number | null> {
+export type GatekeeperGroupSmsStats = {
+  total: number;
+  accepted: number;
+  /** Queued or currently claimed by a sender. */
+  pending: number;
+  failed: number;
+  notConfigured: number;
+  /** Legacy rows that have never been queued for the assignment SMS. */
+  notQueued: number;
+  /** Everyone who has not yet accepted the assignment SMS. */
+  needsSend: number;
+};
+
+export async function getGatekeeperGroupSmsStats(): Promise<GatekeeperGroupSmsStats> {
   const [row] = await db
+    .select({
+      total: count(),
+      accepted:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.groupSmsStatus} = 'accepted')`.mapWith(
+          Number,
+        ),
+      pending:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.groupSmsStatus} in ('pending', 'sending'))`.mapWith(
+          Number,
+        ),
+      failed:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.groupSmsStatus} = 'failed')`.mapWith(
+          Number,
+        ),
+      notConfigured:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.groupSmsStatus} = 'not_configured')`.mapWith(
+          Number,
+        ),
+    })
+    .from(gatekeeperRegistrations);
+
+  const total = Number(row?.total ?? 0);
+  const accepted = Number(row?.accepted ?? 0);
+  const pending = Number(row?.pending ?? 0);
+  const failed = Number(row?.failed ?? 0);
+  const notConfigured = Number(row?.notConfigured ?? 0);
+
+  return {
+    total,
+    accepted,
+    pending,
+    failed,
+    notConfigured,
+    notQueued: Math.max(0, total - accepted - pending - failed - notConfigured),
+    needsSend: Math.max(0, total - accepted),
+  };
+}
+
+/**
+ * Queues every registration that has not accepted the assignment SMS yet.
+ * Accepted rows are never touched; pending/sending rows are left to the
+ * claimer so an in-flight message cannot be sent twice.
+ */
+export async function prepareGatekeeperGroupSmsBatch(): Promise<number> {
+  const rows = await db
     .update(gatekeeperRegistrations)
     .set({
+      groupSmsStatus: "pending",
+      groupSmsClaimedAt: null,
+      groupSmsError: null,
       smsStatus: "pending",
       smsError: null,
-      smsAttempts: sql`${gatekeeperRegistrations.smsAttempts} + 1`,
+      updatedAt: new Date(),
+    })
+    .where(
+      or(
+        isNull(gatekeeperRegistrations.groupSmsStatus),
+        inArray(gatekeeperRegistrations.groupSmsStatus, [
+          "failed",
+          "not_configured",
+        ]),
+      ),
+    )
+    .returning({ id: gatekeeperRegistrations.id });
+
+  return rows.length;
+}
+
+/** Re-queues one registration even if it previously accepted (manual resend). */
+export async function requeueGatekeeperGroupSms(id: string): Promise<boolean> {
+  if (!UUID_PATTERN.test(id)) return false;
+
+  const rows = await db
+    .update(gatekeeperRegistrations)
+    .set({
+      groupSmsStatus: "pending",
+      groupSmsClaimedAt: null,
+      groupSmsError: null,
+      smsStatus: "pending",
+      smsError: null,
       updatedAt: new Date(),
     })
     .where(eq(gatekeeperRegistrations.id, id))
-    .returning({ attempts: gatekeeperRegistrations.smsAttempts });
+    .returning({ id: gatekeeperRegistrations.id });
 
-  return row?.attempts ?? null;
+  return rows.length > 0;
 }
 
-export async function recordGatekeeperSmsAccepted(
+type ClaimGroupSmsOptions = {
+  limit: number;
+  registrationId?: string;
+};
+
+/**
+ * Atomically claims queued rows (or stale in-flight rows after a crash) so
+ * parallel senders can never deliver the same message.
+ */
+export async function claimGatekeeperGroupSmsBatch({
+  limit,
+  registrationId,
+}: ClaimGroupSmsOptions): Promise<GatekeeperRegistration[]> {
+  const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
+
+  return db.transaction(async (tx) => {
+    const claimable = registrationId
+      ? and(
+          eq(gatekeeperRegistrations.id, registrationId),
+          or(
+            eq(gatekeeperRegistrations.groupSmsStatus, "pending"),
+            and(
+              eq(gatekeeperRegistrations.groupSmsStatus, "sending"),
+              or(
+                isNull(gatekeeperRegistrations.groupSmsClaimedAt),
+                lt(gatekeeperRegistrations.groupSmsClaimedAt, staleBefore),
+              ),
+            ),
+          ),
+        )
+      : or(
+          eq(gatekeeperRegistrations.groupSmsStatus, "pending"),
+          and(
+            eq(gatekeeperRegistrations.groupSmsStatus, "sending"),
+            or(
+              isNull(gatekeeperRegistrations.groupSmsClaimedAt),
+              lt(gatekeeperRegistrations.groupSmsClaimedAt, staleBefore),
+            ),
+          ),
+        );
+
+    const candidates = await tx
+      .select({ id: gatekeeperRegistrations.id })
+      .from(gatekeeperRegistrations)
+      .where(claimable)
+      .orderBy(
+        asc(gatekeeperRegistrations.createdAt),
+        asc(gatekeeperRegistrations.id),
+      )
+      .limit(limit)
+      .for("update", { skipLocked: true });
+
+    if (candidates.length === 0) return [];
+
+    const now = new Date();
+    return tx
+      .update(gatekeeperRegistrations)
+      .set({
+        groupSmsStatus: "sending",
+        groupSmsClaimedAt: now,
+        groupSmsAttempts: sql`${gatekeeperRegistrations.groupSmsAttempts} + 1`,
+        smsAttempts: sql`${gatekeeperRegistrations.smsAttempts} + 1`,
+        updatedAt: now,
+      })
+      .where(
+        inArray(
+          gatekeeperRegistrations.id,
+          candidates.map((row) => row.id),
+        ),
+      )
+      .returning();
+  });
+}
+
+export async function recordGatekeeperGroupSmsAccepted(
   id: string,
   messageId: string | null,
 ): Promise<void> {
+  const now = new Date();
   await db
     .update(gatekeeperRegistrations)
     .set({
+      groupSmsStatus: "accepted",
+      groupSmsMessageId: messageId,
+      groupSmsError: null,
+      groupSmsSentAt: now,
+      groupSmsClaimedAt: null,
       smsStatus: "accepted",
       smsMessageId: messageId,
       smsError: null,
-      smsSentAt: new Date(),
-      updatedAt: new Date(),
+      smsSentAt: now,
+      updatedAt: now,
     })
     .where(eq(gatekeeperRegistrations.id, id));
 }
 
-export async function recordGatekeeperSmsFailed(
+export async function recordGatekeeperGroupSmsFailed(
   id: string,
   error: string,
   messageId: string | null = null,
@@ -443,6 +719,10 @@ export async function recordGatekeeperSmsFailed(
   await db
     .update(gatekeeperRegistrations)
     .set({
+      groupSmsStatus: "failed",
+      groupSmsError: error.slice(0, 500),
+      groupSmsMessageId: messageId,
+      groupSmsClaimedAt: null,
       smsStatus: "failed",
       smsError: error.slice(0, 500),
       smsMessageId: messageId,
@@ -451,14 +731,211 @@ export async function recordGatekeeperSmsFailed(
     .where(eq(gatekeeperRegistrations.id, id));
 }
 
-export async function recordGatekeeperSmsNotConfigured(
+export async function recordGatekeeperGroupSmsNotConfigured(
   id: string,
 ): Promise<void> {
   await db
     .update(gatekeeperRegistrations)
     .set({
+      groupSmsStatus: "not_configured",
+      groupSmsError: null,
+      groupSmsClaimedAt: null,
       smsStatus: "not_configured",
       smsError: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(gatekeeperRegistrations.id, id));
+}
+
+export type GatekeeperEmailStats = GatekeeperGroupSmsStats;
+
+export async function getGatekeeperEmailStats(): Promise<GatekeeperEmailStats> {
+  const [row] = await db
+    .select({
+      total: count(),
+      accepted:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.emailStatus} = 'accepted')`.mapWith(
+          Number,
+        ),
+      pending:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.emailStatus} in ('pending', 'sending'))`.mapWith(
+          Number,
+        ),
+      failed:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.emailStatus} = 'failed')`.mapWith(
+          Number,
+        ),
+      notConfigured:
+        sql<number>`count(*) filter (where ${gatekeeperRegistrations.emailStatus} = 'not_configured')`.mapWith(
+          Number,
+        ),
+    })
+    .from(gatekeeperRegistrations);
+
+  const total = Number(row?.total ?? 0);
+  const accepted = Number(row?.accepted ?? 0);
+  const pending = Number(row?.pending ?? 0);
+  const failed = Number(row?.failed ?? 0);
+  const notConfigured = Number(row?.notConfigured ?? 0);
+
+  return {
+    total,
+    accepted,
+    pending,
+    failed,
+    notConfigured,
+    notQueued: Math.max(0, total - accepted - pending - failed - notConfigured),
+    needsSend: Math.max(0, total - accepted),
+  };
+}
+
+/**
+ * Queues every registration that has not accepted the assignment email yet.
+ * Accepted rows are never touched; pending/sending rows are left to the
+ * claimer so in-flight messages cannot be sent twice.
+ */
+export async function prepareGatekeeperEmailBatch(): Promise<number> {
+  const rows = await db
+    .update(gatekeeperRegistrations)
+    .set({
+      emailStatus: "pending",
+      emailClaimedAt: null,
+      emailError: null,
+      updatedAt: new Date(),
+    })
+    .where(
+      or(
+        isNull(gatekeeperRegistrations.emailStatus),
+        inArray(gatekeeperRegistrations.emailStatus, [
+          "failed",
+          "not_configured",
+        ]),
+      ),
+    )
+    .returning({ id: gatekeeperRegistrations.id });
+
+  return rows.length;
+}
+
+/** Re-queues one registration even if it previously accepted (manual resend). */
+export async function requeueGatekeeperEmail(id: string): Promise<boolean> {
+  if (!UUID_PATTERN.test(id)) return false;
+
+  const rows = await db
+    .update(gatekeeperRegistrations)
+    .set({
+      emailStatus: "pending",
+      emailClaimedAt: null,
+      emailError: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(gatekeeperRegistrations.id, id))
+    .returning({ id: gatekeeperRegistrations.id });
+
+  return rows.length > 0;
+}
+
+type ClaimEmailOptions = {
+  limit: number;
+  registrationId?: string;
+};
+
+/** Atomically claims queued email rows (or stale in-flight rows). */
+export async function claimGatekeeperEmailBatch({
+  limit,
+  registrationId,
+}: ClaimEmailOptions): Promise<GatekeeperRegistration[]> {
+  const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
+
+  return db.transaction(async (tx) => {
+    const claimableBase = or(
+      eq(gatekeeperRegistrations.emailStatus, "pending"),
+      and(
+        eq(gatekeeperRegistrations.emailStatus, "sending"),
+        or(
+          isNull(gatekeeperRegistrations.emailClaimedAt),
+          lt(gatekeeperRegistrations.emailClaimedAt, staleBefore),
+        ),
+      ),
+    );
+    const claimable = registrationId
+      ? and(eq(gatekeeperRegistrations.id, registrationId), claimableBase)
+      : claimableBase;
+
+    const candidates = await tx
+      .select({ id: gatekeeperRegistrations.id })
+      .from(gatekeeperRegistrations)
+      .where(claimable)
+      .orderBy(
+        asc(gatekeeperRegistrations.createdAt),
+        asc(gatekeeperRegistrations.id),
+      )
+      .limit(limit)
+      .for("update", { skipLocked: true });
+
+    if (candidates.length === 0) return [];
+
+    const now = new Date();
+    return tx
+      .update(gatekeeperRegistrations)
+      .set({
+        emailStatus: "sending",
+        emailClaimedAt: now,
+        emailAttempts: sql`${gatekeeperRegistrations.emailAttempts} + 1`,
+        updatedAt: now,
+      })
+      .where(
+        inArray(
+          gatekeeperRegistrations.id,
+          candidates.map((row) => row.id),
+        ),
+      )
+      .returning();
+  });
+}
+
+export async function recordGatekeeperEmailAccepted(
+  id: string,
+  messageId: string | null,
+): Promise<void> {
+  const now = new Date();
+  await db
+    .update(gatekeeperRegistrations)
+    .set({
+      emailStatus: "accepted",
+      emailMessageId: messageId,
+      emailError: null,
+      emailSentAt: now,
+      emailClaimedAt: null,
+      updatedAt: now,
+    })
+    .where(eq(gatekeeperRegistrations.id, id));
+}
+
+export async function recordGatekeeperEmailFailed(
+  id: string,
+  error: string,
+): Promise<void> {
+  await db
+    .update(gatekeeperRegistrations)
+    .set({
+      emailStatus: "failed",
+      emailError: error.slice(0, 500),
+      emailClaimedAt: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(gatekeeperRegistrations.id, id));
+}
+
+export async function recordGatekeeperEmailNotConfigured(
+  id: string,
+): Promise<void> {
+  await db
+    .update(gatekeeperRegistrations)
+    .set({
+      emailStatus: "not_configured",
+      emailError: null,
+      emailClaimedAt: null,
       updatedAt: new Date(),
     })
     .where(eq(gatekeeperRegistrations.id, id));

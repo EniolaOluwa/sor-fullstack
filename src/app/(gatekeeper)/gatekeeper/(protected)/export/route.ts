@@ -1,4 +1,6 @@
 import {
+  gatekeeperBibleStudyGroupLabel,
+  gatekeeperEmailStatusLabels,
   gatekeeperGroupLabels,
   gatekeeperSexLabels,
   gatekeeperSmsStatusLabels,
@@ -40,14 +42,18 @@ function buildCsv(rows: GatekeeperRegistration[]): string {
     "Registration number",
     "Sex",
     "Group",
+    "Bible study group",
     "Campus",
     "Phone",
     "Email",
     "Date of arrival",
     "SMS status",
     "SMS attempts",
-    "Registered at",
     "SMS accepted at",
+    "Email status",
+    "Email attempts",
+    "Email accepted at",
+    "Registered at",
   ];
 
   const lines = [header.map(safeCell).join(",")];
@@ -59,14 +65,32 @@ function buildCsv(rows: GatekeeperRegistration[]): string {
         safeCell(row.registrationNumber),
         safeCell(gatekeeperSexLabels[row.sex]),
         safeCell(gatekeeperGroupLabels[row.group]),
+        safeCell(
+          row.bibleStudyGroup !== null
+            ? gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)
+            : "",
+        ),
         safeCell(row.campus),
         phoneCell(row.phone),
         safeCell(row.email),
         safeCell(row.arrivalDate),
-        safeCell(gatekeeperSmsStatusLabels[row.smsStatus]),
-        safeCell(row.smsAttempts),
+        safeCell(
+          row.groupSmsStatus
+            ? gatekeeperSmsStatusLabels[row.groupSmsStatus]
+            : "Not sent",
+        ),
+        safeCell(row.groupSmsAttempts),
+        safeCell(
+          row.groupSmsSentAt ? row.groupSmsSentAt.toISOString() : "",
+        ),
+        safeCell(
+          row.emailStatus
+            ? gatekeeperEmailStatusLabels[row.emailStatus]
+            : "Not sent",
+        ),
+        safeCell(row.emailAttempts),
+        safeCell(row.emailSentAt ? row.emailSentAt.toISOString() : ""),
         safeCell(row.createdAt.toISOString()),
-        safeCell(row.smsSentAt ? row.smsSentAt.toISOString() : ""),
       ].join(","),
     );
   }

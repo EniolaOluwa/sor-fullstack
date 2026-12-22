@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
+  gatekeeperBibleStudyGroupLabel,
+  gatekeeperEmailStatusLabels,
   gatekeeperGroupLabels,
   gatekeeperSmsStatusLabels,
-  type GatekeeperSmsStatus,
 } from "@/lib/gatekeeper/constants";
 import { formatDateOnly } from "@/lib/gatekeeper/dates";
 import { formatGatekeeperPhone } from "@/lib/gatekeeper/phone";
@@ -11,26 +12,12 @@ import { gatekeeperCardUrl } from "@/lib/gatekeeper/urls";
 import type { GatekeeperRegistration } from "@/server/services/gatekeeper";
 import CopyLinkButton from "./CopyLinkButton";
 import GatekeeperBadge from "./GatekeeperBadge";
+import { deliveryStatusTone } from "./status-tone";
 import styles from "./RegistrationTable.module.css";
 
 type RegistrationTableProps = {
   rows: GatekeeperRegistration[];
 };
-
-function smsTone(
-  status: GatekeeperSmsStatus,
-): "success" | "blue" | "danger" | "neutral" {
-  switch (status) {
-    case "accepted":
-      return "success";
-    case "pending":
-      return "blue";
-    case "failed":
-      return "danger";
-    default:
-      return "neutral";
-  }
-}
 
 export default function RegistrationTable({ rows }: RegistrationTableProps) {
   return (
@@ -39,10 +26,11 @@ export default function RegistrationTable({ rows }: RegistrationTableProps) {
         <thead>
           <tr>
             <th scope="col">Participant</th>
-            <th scope="col">Group</th>
+            <th scope="col">Groups</th>
             <th scope="col">Arrival</th>
             <th scope="col">Contact</th>
-            <th scope="col">Welcome SMS</th>
+            <th scope="col">SMS</th>
+            <th scope="col">Email</th>
             <th scope="col">
               <span className={styles.srOnly}>Actions</span>
             </th>
@@ -62,10 +50,17 @@ export default function RegistrationTable({ rows }: RegistrationTableProps) {
                   <span className={styles.number}>{row.registrationNumber}</span>
                 </div>
               </td>
-              <td data-label="Group">
-                <GatekeeperBadge tone="neutral">
-                  {gatekeeperGroupLabels[row.group]}
-                </GatekeeperBadge>
+              <td data-label="Groups">
+                <div className={styles.groups}>
+                  <GatekeeperBadge tone="neutral">
+                    {gatekeeperGroupLabels[row.group]}
+                  </GatekeeperBadge>
+                  <span className={styles.bibleGroup}>
+                    {row.bibleStudyGroup !== null
+                      ? gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)
+                      : "No Bible group"}
+                  </span>
+                </div>
               </td>
               <td data-label="Arrival" className={styles.nowrap}>
                 {formatDateOnly(row.arrivalDate, {
@@ -80,9 +75,18 @@ export default function RegistrationTable({ rows }: RegistrationTableProps) {
                   <span className={styles.email}>{row.email}</span>
                 </div>
               </td>
-              <td data-label="Welcome SMS">
-                <GatekeeperBadge tone={smsTone(row.smsStatus)}>
-                  {gatekeeperSmsStatusLabels[row.smsStatus]}
+              <td data-label="SMS">
+                <GatekeeperBadge tone={deliveryStatusTone(row.groupSmsStatus)}>
+                  {row.groupSmsStatus
+                    ? gatekeeperSmsStatusLabels[row.groupSmsStatus]
+                    : "Not sent"}
+                </GatekeeperBadge>
+              </td>
+              <td data-label="Email">
+                <GatekeeperBadge tone={deliveryStatusTone(row.emailStatus)}>
+                  {row.emailStatus
+                    ? gatekeeperEmailStatusLabels[row.emailStatus]
+                    : "Not sent"}
                 </GatekeeperBadge>
               </td>
               <td data-label="Actions" className={styles.actionsCell}>

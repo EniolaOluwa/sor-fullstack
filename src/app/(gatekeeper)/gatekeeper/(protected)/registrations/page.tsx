@@ -5,6 +5,8 @@ import { Download, ExternalLink, Search, X } from "lucide-react";
 import Pagination from "@/features/gatekeeper/Pagination";
 import RegistrationTable from "@/features/gatekeeper/RegistrationTable";
 import {
+  gatekeeperEmailStatusLabels,
+  gatekeeperEmailStatusValues,
   gatekeeperGroupOptions,
   gatekeeperSexOptions,
   gatekeeperSmsStatusLabels,
@@ -173,7 +175,7 @@ export default async function GatekeeperRegistrationsPage({
 
         <div className={styles.filterField}>
           <label htmlFor="gk-filter-sms" className={styles.filterLabel}>
-            Welcome SMS
+            SMS
           </label>
           <select
             id="gk-filter-sms"
@@ -185,6 +187,25 @@ export default async function GatekeeperRegistrationsPage({
             {gatekeeperSmsStatusValues.map((status) => (
               <option key={status} value={status}>
                 {gatekeeperSmsStatusLabels[status]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className={styles.filterField}>
+          <label htmlFor="gk-filter-email" className={styles.filterLabel}>
+            Email
+          </label>
+          <select
+            id="gk-filter-email"
+            name="emailStatus"
+            className={styles.filterInput}
+            defaultValue={filters.emailStatus}
+          >
+            <option value="">Any status</option>
+            {gatekeeperEmailStatusValues.map((status) => (
+              <option key={status} value={status}>
+                {gatekeeperEmailStatusLabels[status]}
               </option>
             ))}
           </select>

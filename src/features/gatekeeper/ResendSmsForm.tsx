@@ -32,7 +32,7 @@ export default function ResendSmsForm({ id }: { id: string }) {
         ) : (
           <>
             <Send size={15} strokeWidth={2.1} aria-hidden="true" />
-            Resend welcome SMS
+            Resend SMS
           </>
         )}
       </GatekeeperButton>

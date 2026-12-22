@@ -1,6 +1,7 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -8,6 +9,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -22,6 +24,7 @@ import {
 
 import type { WebsiteDocContent } from "../../lib/website/schema";
 import {
+  gatekeeperEmailStatusValues,
   gatekeeperGroupValues,
   gatekeeperSexValues,
   gatekeeperSmsStatusValues,
@@ -49,6 +52,10 @@ export const gatekeeperGroupEnum = pgEnum(
 export const gatekeeperSmsStatusEnum = pgEnum(
   "gatekeeper_sms_status",
   gatekeeperSmsStatusValues,
+);
+export const gatekeeperEmailStatusEnum = pgEnum(
+  "gatekeeper_email_status",
+  gatekeeperEmailStatusValues,
 );
 
 export type LyricSection = {
@@ -293,7 +300,7 @@ export const newsletterSubscribers = pgTable(
 /**
  * Gatekeeper retreat registrations. Kept separate from SOR events, Testimony
  * and the website CMS. Phone numbers are stored as 11 local digits and are
- * unique so one number cannot trigger repeated welcome SMS.
+ * unique so one number cannot trigger repeated participant SMS.
  */
 export const gatekeeperRegistrations = pgTable(
   "gatekeeper_registrations",
@@ -303,6 +310,11 @@ export const gatekeeperRegistrations = pgTable(
     fullName: text("full_name").notNull(),
     sex: gatekeeperSexEnum("sex").notNull(),
     group: gatekeeperGroupEnum("group").notNull(),
+    /**
+     * Auto-assigned Bible study group (1–8), balanced across non-invitee
+     * registrations. Invitees do not belong to a Bible study group.
+     */
+    bibleStudyGroup: smallint("bible_study_group"),
     campus: text("campus").notNull(),
     phone: text("phone").notNull().unique(),
     email: text("email").notNull(),
@@ -318,6 +330,24 @@ export const gatekeeperRegistrations = pgTable(
     smsError: text("sms_error"),
     smsAttempts: integer("sms_attempts").notNull().default(0),
     smsSentAt: timestamp("sms_sent_at", { withTimezone: true }),
+    /**
+     * Assignment SMS (welcome + Bible study group + programme link). Kept
+     * separately from the legacy welcome columns so existing registrations can
+     * receive the new message once without disturbing earlier history.
+     */
+    groupSmsStatus: gatekeeperSmsStatusEnum("group_sms_status"),
+    groupSmsMessageId: text("group_sms_message_id"),
+    groupSmsError: text("group_sms_error"),
+    groupSmsAttempts: integer("group_sms_attempts").notNull().default(0),
+    groupSmsSentAt: timestamp("group_sms_sent_at", { withTimezone: true }),
+    groupSmsClaimedAt: timestamp("group_sms_claimed_at", { withTimezone: true }),
+    /** Assignment email (Resend), tracked independently from SMS. */
+    emailStatus: gatekeeperEmailStatusEnum("email_status"),
+    emailMessageId: text("email_message_id"),
+    emailError: text("email_error"),
+    emailAttempts: integer("email_attempts").notNull().default(0),
+    emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+    emailClaimedAt: timestamp("email_claimed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -328,8 +358,15 @@ export const gatekeeperRegistrations = pgTable(
   (t) => [
     index("gatekeeper_registrations_arrival_idx").on(t.arrivalDate),
     index("gatekeeper_registrations_group_idx").on(t.group),
+    index("gatekeeper_registrations_bible_group_idx").on(t.bibleStudyGroup),
     index("gatekeeper_registrations_created_idx").on(t.createdAt),
     index("gatekeeper_registrations_sms_idx").on(t.smsStatus),
+    index("gatekeeper_registrations_group_sms_idx").on(t.groupSmsStatus),
+    index("gatekeeper_registrations_email_idx").on(t.emailStatus),
+    check(
+      "gatekeeper_registrations_bible_study_group_check",
+      sql`${t.bibleStudyGroup} between 1 and 8`,
+    ),
   ],
 );
 

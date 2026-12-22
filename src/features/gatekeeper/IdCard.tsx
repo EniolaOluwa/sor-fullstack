@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import type { GatekeeperCardData } from "@/lib/gatekeeper/card";
+import { gatekeeperBibleStudyGroupLabel } from "@/lib/gatekeeper/constants";
 import GatekeeperButton from "./GatekeeperButton";
 import styles from "./IdCard.module.css";
 
@@ -139,16 +140,16 @@ async function renderCardPng(
   // Divider.
   context.globalAlpha = 0.4;
   context.fillStyle = accentDeep;
-  context.fillRect(pad, 248, CARD_WIDTH - pad * 2, 2);
+  context.fillRect(pad, 236, CARD_WIDTH - pad * 2, 2);
   context.globalAlpha = 1;
 
   // Participant label + auto-fitted name.
   context.fillStyle = accentSoft;
   context.font = `700 18px ${display}`;
-  context.fillText("PARTICIPANT", pad, 304);
+  context.fillText("PARTICIPANT", pad, 276);
 
   context.fillStyle = ink;
-  let nameSize = 78;
+  let nameSize = 72;
   let nameLines: string[] = [];
   let nameLineHeight = Math.round(nameSize * 1.08);
   while (nameSize >= 24) {
@@ -158,11 +159,11 @@ async function renderCardPng(
     const fitsWidth = nameLines.every(
       (line) => context.measureText(line).width <= textWidth,
     );
-    if (fitsWidth && nameLines.length * nameLineHeight <= 220) break;
+    if (fitsWidth && nameLines.length * nameLineHeight <= 140) break;
     nameSize -= 2;
   }
   const blockHeight = (nameLines.length - 1) * nameLineHeight + nameSize;
-  const nameStartY = 432 - blockHeight / 2 + nameSize * 0.8;
+  const nameStartY = 384 - blockHeight / 2 + nameSize * 0.8;
   nameLines.forEach((line, index) => {
     context.fillText(
       line,
@@ -172,13 +173,37 @@ async function renderCardPng(
     );
   });
 
+  const hasBibleStudyGroup = card.bibleStudyGroup !== null;
+
+  // Bible study group (invitees do not have one).
+  if (card.bibleStudyGroup !== null) {
+    context.fillStyle = accentSoft;
+    context.font = `700 17px ${display}`;
+    context.fillText("BIBLE STUDY GROUP", pad, 506);
+    context.fillStyle = ink;
+    context.font = `800 40px ${display}`;
+    context.fillText(
+      gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup),
+      pad,
+      552,
+      textWidth,
+    );
+  }
+
   // Registration number.
+  const registrationLabelY = hasBibleStudyGroup ? 608 : 594;
+  const registrationNumberY = hasBibleStudyGroup ? 654 : 650;
   context.fillStyle = accentSoft;
   context.font = `700 17px ${display}`;
-  context.fillText("REGISTRATION NUMBER", pad, 594);
+  context.fillText("REGISTRATION NUMBER", pad, registrationLabelY);
   context.fillStyle = ink;
   context.font = `600 42px ${mono}`;
-  context.fillText(card.registrationNumber, pad, 650, textWidth);
+  context.fillText(
+    card.registrationNumber,
+    pad,
+    registrationNumberY,
+    textWidth,
+  );
 
   // QR panel.
   context.fillStyle = ink;
@@ -261,6 +286,14 @@ export default function IdCard({ card }: IdCardProps) {
               <span className={styles.label}>Participant</span>
               <p className={styles.name}>{card.fullName}</p>
             </div>
+            {card.bibleStudyGroup !== null ? (
+              <div className={styles.identity}>
+                <span className={styles.label}>Bible study group</span>
+                <p className={styles.group}>
+                  {gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup)}
+                </p>
+              </div>
+            ) : null}
             <div className={styles.identity}>
               <span className={styles.label}>Registration number</span>
               <p className={styles.number} data-card-number>

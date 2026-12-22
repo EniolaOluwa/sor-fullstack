@@ -51,7 +51,7 @@ export default async function GatekeeperCardPage({
           This card link is private to you. If you lose it, contact the
           registration desk to get the link again. Scanning the QR code opens a
           verification page that shows only your name, registration number and
-          group.
+          groups.
         </p>
       </main>
     </div>

@@ -60,8 +60,21 @@ export const gatekeeperGroupOptions = gatekeeperGroupValues.map((value) => ({
   label: gatekeeperGroupLabels[value],
 }));
 
+export const GATEKEEPER_BIBLE_STUDY_GROUP_COUNT = 8;
+
+export const gatekeeperBibleStudyGroupValues = [
+  1, 2, 3, 4, 5, 6, 7, 8,
+] as const;
+export type GatekeeperBibleStudyGroup =
+  (typeof gatekeeperBibleStudyGroupValues)[number];
+
+export function gatekeeperBibleStudyGroupLabel(group: number): string {
+  return `Group ${group}`;
+}
+
 export const gatekeeperSmsStatusValues = [
   "pending",
+  "sending",
   "accepted",
   "failed",
   "not_configured",
@@ -72,7 +85,29 @@ export const gatekeeperSmsStatusLabels: Record<
   GatekeeperSmsStatus,
   string
 > = {
-  pending: "Sending",
+  pending: "Queued",
+  sending: "Sending",
+  accepted: "Sent",
+  failed: "Failed",
+  not_configured: "Not configured",
+};
+
+export const gatekeeperEmailStatusValues = [
+  "pending",
+  "sending",
+  "accepted",
+  "failed",
+  "not_configured",
+] as const;
+export type GatekeeperEmailStatus =
+  (typeof gatekeeperEmailStatusValues)[number];
+
+export const gatekeeperEmailStatusLabels: Record<
+  GatekeeperEmailStatus,
+  string
+> = {
+  pending: "Queued",
+  sending: "Sending",
   accepted: "Sent",
   failed: "Failed",
   not_configured: "Not configured",

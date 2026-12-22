@@ -1,8 +1,10 @@
 import {
+  gatekeeperEmailStatusValues,
   gatekeeperGroupValues,
   gatekeeperSexValues,
   gatekeeperSmsStatusValues,
   GATEKEEPER_PAGE_SIZE,
+  type GatekeeperEmailStatus,
   type GatekeeperGroup,
   type GatekeeperSex,
   type GatekeeperSmsStatus,
@@ -15,6 +17,7 @@ export type GatekeeperListFilters = {
   sex: GatekeeperSex | "";
   arrivalDate: string;
   smsStatus: GatekeeperSmsStatus | "";
+  emailStatus: GatekeeperEmailStatus | "";
   page: number;
 };
 
@@ -24,6 +27,7 @@ export const EMPTY_GATEKEEPER_FILTERS: GatekeeperListFilters = {
   sex: "",
   arrivalDate: "",
   smsStatus: "",
+  emailStatus: "",
   page: 1,
 };
 
@@ -51,6 +55,7 @@ export function parseGatekeeperFilters(params: RawParams): GatekeeperListFilters
       ? first(params.arrivalDate)
       : "",
     smsStatus: oneOf(first(params.smsStatus), gatekeeperSmsStatusValues),
+    emailStatus: oneOf(first(params.emailStatus), gatekeeperEmailStatusValues),
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
   };
 }
@@ -67,6 +72,7 @@ export function gatekeeperFilterQuery(
   if (merged.sex) params.set("sex", merged.sex);
   if (merged.arrivalDate) params.set("arrivalDate", merged.arrivalDate);
   if (merged.smsStatus) params.set("smsStatus", merged.smsStatus);
+  if (merged.emailStatus) params.set("emailStatus", merged.emailStatus);
   if (merged.page > 1) params.set("page", String(merged.page));
 
   const query = params.toString();
@@ -81,7 +87,8 @@ export function hasActiveGatekeeperFilters(
       filters.group ||
       filters.sex ||
       filters.arrivalDate ||
-      filters.smsStatus,
+      filters.smsStatus ||
+      filters.emailStatus,
   );
 }
 

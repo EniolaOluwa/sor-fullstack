@@ -2,6 +2,7 @@
 
 import {
   GATEKEEPER_BASE_PATH,
+  gatekeeperBibleStudyGroupLabel,
   gatekeeperGroupLabels,
 } from "@/lib/gatekeeper/constants";
 import { requireGatekeeperActor } from "@/server/gatekeeper/guards";
@@ -15,6 +16,7 @@ export type GatekeeperScanResult =
         fullName: string;
         registrationNumber: string;
         groupLabel: string;
+        bibleStudyGroupLabel: string | null;
         arrivalDate: string;
       };
     }
@@ -73,6 +75,10 @@ export async function validateGatekeeperScanAction(
       fullName: registration.fullName,
       registrationNumber: registration.registrationNumber,
       groupLabel: gatekeeperGroupLabels[registration.group],
+      bibleStudyGroupLabel:
+        registration.bibleStudyGroup !== null
+          ? gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)
+          : null,
       arrivalDate: registration.arrivalDate,
     },
   };

@@ -230,7 +230,7 @@ export default function RegistrationForm() {
             aria-describedby="gk-phone-hint"
           />
           <span id="gk-phone-hint" className={styles.hint}>
-            11 digits, starting with 0. Your welcome SMS goes here.
+            11 digits, starting with 0. Your registration SMS goes here.
           </span>
           <FieldError errors={errors} name="phone" />
         </div>
@@ -307,7 +307,7 @@ export default function RegistrationForm() {
 
       <p className={styles.privacy}>
         Your details are used only for retreat registration, your ID card and
-        your welcome SMS.
+        your registration SMS.
       </p>
     </form>
   );

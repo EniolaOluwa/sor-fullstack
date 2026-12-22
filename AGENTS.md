@@ -44,7 +44,18 @@ Lugbe public website:
   `gatekeeper_session`. Only superadmins and the env account may delete registrations or
   export CSV (enforced in actions and the export route). Registration numbers are
   `FFJ-NNN-NNN-NNN`; card links and QR verification use separate unguessable bearer
-  tokens. Welcome SMS is best-effort through KudiSMS (never blocks registration). The
+  tokens. Non-invitee participants are automatically assigned a Bible study group (1–8,
+  least populated with lowest-number tie-break, backfilled round-robin); it appears on
+  the ID card and verification surfaces. Invitees (`group = invitee`) have no Bible study
+  group (`bible_study_group` is null) and get invitee-specific SMS/email wording and an
+  invitee MJML email template. Participant notifications are best-effort through two
+  independent channels: SMS via KudiSMS and email via Resend using MJML templates in
+  `src/emails/` (compiled by `yarn email:build` into `src/emails/generated/`). Both
+  include the fixed `GATEKEEPER_PROGRAM_URL` link, ID card link and DLCF logo (logo in
+  email; never block registration); email goes to everyone so DND numbers still get
+  notified. The dashboard can broadcast/retry
+  each channel independently for existing registrations with atomic per-registration
+  claiming. The
   protected dashboard is an installable PWA; its service worker
   (`public/gatekeeper-sw.js`) may cache only the data-free offline page and static
   build assets — never dashboard/card/verify HTML, RSC payloads, CSV or action results.
@@ -213,8 +224,21 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
   `/gatekeeper/login` and can delete/export, but cannot access `/admin`. Disabled when
   email or password is unset.
 - `KUDISMS_API_TOKEN`, `KUDISMS_SENDER_ID`, optional `KUDISMS_BASE_URL` (default
-  `https://my.kudisms.net/api`) — best-effort Gatekeeper welcome SMS through KudiSMS
-  corporate SMS. If unset, registrations still succeed and are marked `not_configured`.
+  `https://my.kudisms.net/api`), optional `KUDISMS_ROUTE` (`corporate` default or
+  `promotional`) — best-effort Gatekeeper participant SMS through KudiSMS. Corporate
+  uses `/corporate` and needs a corporate-approved sender ID; promotional uses `/sms`
+  with `gateway=2` and a promotional-approved sender ID (DND numbers will not receive
+  it). If token/sender are unset, registrations still succeed and are marked
+  `not_configured`.
+- `GATEKEEPER_PROGRAM_URL` — fixed public HTTPS download link for the retreat programme.
+  Shown on the Gatekeeper dashboard and included in participant SMS and email; both
+  channels wait until it is set.
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, optional `RESEND_FROM_NAME` (default
+  `DLCF Lugbe`), `RESEND_REPLY_TO` (omit for no-reply), `RESEND_BASE_URL` (default
+  `https://api.resend.com`), `EMAIL_LOGO_URL` (default
+  `<NEXT_PUBLIC_APP_URL>/dlcflogo.jpeg`) — transactional participant email through
+  Resend. Requires a verified sending domain/subdomain. If unset, registrations still
+  succeed and email is marked `not_configured`.
 - `CMS_PATH` — unguessable single URL segment for the hidden CMS (8–64 chars,
   `[A-Za-z0-9_-]`); e.g. `manage-<random-12-chars>`. Unset/invalid disables the CMS.
   Never commit the real value or add it to robots.txt/sitemap.

@@ -104,6 +104,14 @@
   overflow-wrap: anywhere;
 }
 
+.group {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--site-on-dark);
+}
+
 .number {
   font-family: var(--font-mono);
   font-size: var(--text-base);
@@ -195,6 +203,10 @@
 
   .name {
     font-size: var(--text-3xl);
+  }
+
+  .group {
+    font-size: var(--text-2xl);
   }
 
   .number {

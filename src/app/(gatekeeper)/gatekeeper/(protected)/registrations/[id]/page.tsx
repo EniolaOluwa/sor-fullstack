@@ -9,11 +9,15 @@ import GatekeeperBadge from "@/features/gatekeeper/GatekeeperBadge";
 import GatekeeperButton from "@/features/gatekeeper/GatekeeperButton";
 import EditRegistrationForm from "@/features/gatekeeper/EditRegistrationForm";
 import IdCard from "@/features/gatekeeper/IdCard";
+import ResendEmailForm from "@/features/gatekeeper/ResendEmailForm";
 import ResendSmsForm from "@/features/gatekeeper/ResendSmsForm";
 import {
+  gatekeeperBibleStudyGroupLabel,
+  gatekeeperEmailStatusLabels,
   gatekeeperGroupLabels,
   gatekeeperSmsStatusLabels,
   GATEKEEPER_REGISTRATIONS_PATH,
+  type GatekeeperEmailStatus,
   type GatekeeperSmsStatus,
 } from "@/lib/gatekeeper/constants";
 import { formatDateTime } from "@/lib/gatekeeper/dates";
@@ -35,12 +39,13 @@ export const metadata: Metadata = {
 export const instant = false;
 
 function smsTone(
-  status: GatekeeperSmsStatus,
+  status: GatekeeperSmsStatus | GatekeeperEmailStatus | null,
 ): "success" | "blue" | "danger" | "neutral" {
   switch (status) {
     case "accepted":
       return "success";
     case "pending":
+    case "sending":
       return "blue";
     case "failed":
       return "danger";
@@ -78,8 +83,22 @@ export default async function GatekeeperRegistrationPage({
             <GatekeeperBadge tone="neutral">
               {gatekeeperGroupLabels[registration.group]}
             </GatekeeperBadge>
-            <GatekeeperBadge tone={smsTone(registration.smsStatus)}>
-              Welcome SMS: {gatekeeperSmsStatusLabels[registration.smsStatus]}
+            {registration.bibleStudyGroup !== null ? (
+              <GatekeeperBadge tone="blue">
+                {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
+              </GatekeeperBadge>
+            ) : null}
+            <GatekeeperBadge tone={smsTone(registration.groupSmsStatus)}>
+              SMS:{" "}
+              {registration.groupSmsStatus
+                ? gatekeeperSmsStatusLabels[registration.groupSmsStatus]
+                : "Not sent"}
+            </GatekeeperBadge>
+            <GatekeeperBadge tone={smsTone(registration.emailStatus)}>
+              Email:{" "}
+              {registration.emailStatus
+                ? gatekeeperEmailStatusLabels[registration.emailStatus]
+                : "Not sent"}
             </GatekeeperBadge>
           </div>
         </div>
@@ -128,14 +147,16 @@ export default async function GatekeeperRegistrationPage({
             <div className={styles.cardHeadRow}>
               <div>
                 <h2 id="sms-heading" className={styles.cardTitle}>
-                  Welcome SMS
+                  Assignment SMS
                 </h2>
                 <p className={styles.cardHint}>
-                  Best-effort message sent through KudiSMS after registration.
+                  Bible study group and programme link, sent through KudiSMS.
                 </p>
               </div>
-              <GatekeeperBadge tone={smsTone(registration.smsStatus)}>
-                {gatekeeperSmsStatusLabels[registration.smsStatus]}
+              <GatekeeperBadge tone={smsTone(registration.groupSmsStatus)}>
+                {registration.groupSmsStatus
+                  ? gatekeeperSmsStatusLabels[registration.groupSmsStatus]
+                  : "Not sent"}
               </GatekeeperBadge>
             </div>
 
@@ -146,19 +167,21 @@ export default async function GatekeeperRegistrationPage({
               </div>
               <div className={styles.metaItem}>
                 <dt>Attempts</dt>
-                <dd>{registration.smsAttempts}</dd>
+                <dd>{registration.groupSmsAttempts}</dd>
               </div>
               <div className={styles.metaItem}>
                 <dt>Last accepted</dt>
                 <dd>
-                  {registration.smsSentAt
-                    ? formatDateTime(registration.smsSentAt)
+                  {registration.groupSmsSentAt
+                    ? formatDateTime(registration.groupSmsSentAt)
                     : "—"}
                 </dd>
               </div>
               <div className={styles.metaItem}>
                 <dt>KudiSMS reference</dt>
-                <dd className={styles.mono}>{registration.smsMessageId ?? "—"}</dd>
+                <dd className={styles.mono}>
+                  {registration.groupSmsMessageId ?? "—"}
+                </dd>
               </div>
               <div className={styles.metaItem}>
                 <dt>Registered</dt>
@@ -170,17 +193,78 @@ export default async function GatekeeperRegistrationPage({
               </div>
             </dl>
 
-            {registration.smsError ? (
+            {registration.groupSmsError ? (
               <p className={styles.smsError} role="status">
-                <strong>Last provider error:</strong> {registration.smsError}
+                <strong>Last provider error:</strong>{" "}
+                {registration.groupSmsError}
               </p>
             ) : null}
 
             <div className={styles.smsAction}>
               <ResendSmsForm id={registration.id} />
               <p className={styles.smallNote}>
-                Resending sends the participant their ID card link again. A
-                short cooldown prevents accidental repeat messages.
+                Resending includes their Bible study group, the programme link
+                and their ID card link again. A short cooldown prevents
+                accidental repeat messages.
+              </p>
+            </div>
+          </section>
+
+          <section className={styles.card} aria-labelledby="email-heading">
+            <div className={styles.cardHeadRow}>
+              <div>
+                <h2 id="email-heading" className={styles.cardTitle}>
+                  Assignment email
+                </h2>
+                <p className={styles.cardHint}>
+                  Bible study group, programme link and ID card, sent through
+                  Resend with the MJML template.
+                </p>
+              </div>
+              <GatekeeperBadge tone={smsTone(registration.emailStatus)}>
+                {registration.emailStatus
+                  ? gatekeeperEmailStatusLabels[registration.emailStatus]
+                  : "Not sent"}
+              </GatekeeperBadge>
+            </div>
+
+            <dl className={styles.metaGrid}>
+              <div className={styles.metaItem}>
+                <dt>Email</dt>
+                <dd>{registration.email}</dd>
+              </div>
+              <div className={styles.metaItem}>
+                <dt>Attempts</dt>
+                <dd>{registration.emailAttempts}</dd>
+              </div>
+              <div className={styles.metaItem}>
+                <dt>Last accepted</dt>
+                <dd>
+                  {registration.emailSentAt
+                    ? formatDateTime(registration.emailSentAt)
+                    : "—"}
+                </dd>
+              </div>
+              <div className={styles.metaItem}>
+                <dt>Resend ID</dt>
+                <dd className={styles.mono}>
+                  {registration.emailMessageId ?? "—"}
+                </dd>
+              </div>
+            </dl>
+
+            {registration.emailError ? (
+              <p className={styles.smsError} role="status">
+                <strong>Last provider error:</strong> {registration.emailError}
+              </p>
+            ) : null}
+
+            <div className={styles.smsAction}>
+              <ResendEmailForm id={registration.id} />
+              <p className={styles.smallNote}>
+                Resending includes their Bible study group, the programme link
+                and their ID card link again. A short cooldown prevents
+                accidental repeat messages.
               </p>
             </div>
           </section>

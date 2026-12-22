@@ -5,6 +5,7 @@ import { BadgeCheck } from "lucide-react";
 import GatekeeperPublicHeader from "@/features/gatekeeper/GatekeeperPublicHeader";
 import {
   GATEKEEPER_THEME,
+  gatekeeperBibleStudyGroupLabel,
   gatekeeperGroupLabels,
 } from "@/lib/gatekeeper/constants";
 import { getGatekeeperRegistrationByVerifyToken } from "@/server/services/gatekeeper";
@@ -46,6 +47,14 @@ export default async function GatekeeperVerifyPage({
               <dt>Group</dt>
               <dd>{gatekeeperGroupLabels[registration.group]}</dd>
             </div>
+            {registration.bibleStudyGroup !== null ? (
+              <div className={styles.detail}>
+                <dt>Bible study group</dt>
+                <dd>
+                  {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
+                </dd>
+              </div>
+            ) : null}
             <div className={styles.detail}>
               <dt>Retreat</dt>
               <dd>{GATEKEEPER_THEME}</dd>
