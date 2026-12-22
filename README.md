@@ -1,13 +1,17 @@
 # Sound of Revival / DLCF Lugbe
 
 Next.js app hosting the **DLCF Lugbe Region** public website, its hidden content CMS,
-the standalone Testimony product, and the legacy Sound of Revival admin.
+the standalone Testimony product, the Gatekeeper retreat portal, and the legacy Sound
+of Revival admin.
 
 - Public website: `/`, `/plan-a-visit`, `/about`, `/ministries`, `/messages`, `/events`,
   `/giving`
 - Website CMS: served at the secret `CMS_PATH` slug and rewritten internally to `/cms`
   (never indexed or linked)
 - Testimony: `/testimony` (admin at `/testimony/admin`)
+- Gatekeeper: protected PWA dashboard at `/gatekeeper`, public registration form at
+  `/gatekeeper/register`, public ID cards at `/gatekeeper/card/<token>`, and public QR
+  verification at `/gatekeeper/verify/<token>`
 - Sound of Revival admin: `/admin`
 
 See `design.md` for the visual systems and `AGENTS.md` for architecture rules.
@@ -43,7 +47,9 @@ Useful commands:
 | `NEXT_PUBLIC_APP_URL` | Public origin; set at build time |
 | `MEDIA_DIR` | Persistent upload directory for legacy media |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Signed direct uploads for website images (`dlcf-website/` folder) and testimony videos |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used by `yarn db:seed` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used by `yarn db:seed`; the seeded account is a `superadmin` |
+| `GATEKEEPER_ADMIN_EMAIL`, `GATEKEEPER_ADMIN_PASSWORD`, optional `GATEKEEPER_ADMIN_NAME` | Dedicated Gatekeeper-only admin (can delete/export, cannot access `/admin`). Unset disables this login. |
+| `KUDISMS_API_TOKEN`, `KUDISMS_SENDER_ID`, optional `KUDISMS_BASE_URL` | Best-effort Gatekeeper welcome SMS through KudiSMS. Unset leaves registrations successful with SMS status `not_configured`. |
 | `CMS_PATH` | Secret single-segment URL for the CMS, e.g. `manage-xxxxxxxxxxxx` (8–64 chars, `[A-Za-z0-9_-]`). Unset/invalid disables the CMS. Never commit or list it in robots.txt/sitemap. |
 | `CMS_SESSION_SECRET` | Separate iron-session password (≥ 32 chars) for CMS accounts |
 | `CMS_OWNER_NAME`, `CMS_OWNER_EMAIL`, `CMS_OWNER_PASSWORD` | First CMS owner created by `yarn cms:seed` |

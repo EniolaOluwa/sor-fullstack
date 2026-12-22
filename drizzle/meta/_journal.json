@@ -78,6 +78,34 @@
       "when": 1797647529564,
       "tag": "0010_seo_defaults_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797774820748,
+      "tag": "0011_naive_karnak",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797970461693,
+      "tag": "0012_demonic_leech",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797978373266,
+      "tag": "0013_busy_raza",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797980716004,
+      "tag": "0014_woozy_sunspot",
+      "breakpoints": true
     }
   ]
 }

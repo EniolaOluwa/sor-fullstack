@@ -127,9 +127,17 @@ async function main() {
     const passwordHash = await hash(password, 12);
     await db
       .insert(users)
-      .values({ email, name: "Admin", passwordHash })
-      .onConflictDoUpdate({ target: users.email, set: { passwordHash } });
-    console.log(`✔ Admin ready: ${email}`);
+      .values({
+        email,
+        name: "Admin",
+        passwordHash,
+        role: "superadmin",
+      })
+      .onConflictDoUpdate({
+        target: users.email,
+        set: { passwordHash, role: "superadmin" },
+      });
+    console.log(`✔ Superadmin ready: ${email}`);
   } else {
     console.warn(
       "⚠ ADMIN_EMAIL / ADMIN_PASSWORD not set — skipped admin seed",

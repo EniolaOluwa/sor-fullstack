@@ -1,0 +1,153 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    border-color var(--dur-base) var(--site-ease-out),
+    color var(--dur-base) var(--site-ease-out),
+    box-shadow var(--dur-base) var(--site-ease-out),
+    opacity var(--dur-base) var(--ease-standard);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.withArrow {
+  gap: var(--space-2);
+  padding-right: 6px;
+}
+
+/* Sizes */
+
+.sm {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.md {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lg {
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.withArrow.sm {
+  padding-right: 4px;
+}
+
+.withArrow.sm .arrow {
+  width: 26px;
+  height: 26px;
+}
+
+.withArrow.md {
+  padding-right: 6px;
+}
+
+.withArrow.lg {
+  padding-right: 8px;
+}
+
+.withArrow.lg .arrow {
+  width: 34px;
+  height: 34px;
+}
+
+/* Variants */
+
+.primary {
+  border-color: var(--color-dclm-600);
+  background-color: var(--color-dclm-600);
+  color: var(--site-on-dark);
+  box-shadow: var(--site-shadow-cta);
+}
+
+.primary:hover:not(:disabled) {
+  border-color: var(--color-dclm-700);
+  background-color: var(--color-dclm-700);
+}
+
+.secondary {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-dclm-700);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--color-dclm-600);
+  background-color: var(--color-dclm-50);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--color-dclm-700);
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: var(--color-dclm-50);
+}
+
+.danger {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger);
+  color: var(--color-surface);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-danger) 84%, var(--color-dclm-950));
+  border-color: color-mix(in srgb, var(--color-danger) 84%, var(--color-dclm-950));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

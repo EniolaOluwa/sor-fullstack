@@ -1,12 +1,15 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
+  date,
   index,
   integer,
   jsonb,
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -20,6 +23,12 @@ import {
  */
 
 import type { WebsiteDocContent } from "../../lib/website/schema";
+import {
+  gatekeeperEmailStatusValues,
+  gatekeeperGroupValues,
+  gatekeeperSexValues,
+  gatekeeperSmsStatusValues,
+} from "../../lib/gatekeeper/constants";
 
 export const liveModeValues = ["idle", "program", "song", "qr"] as const;
 export const liveModeEnum = pgEnum("live_mode", liveModeValues);
@@ -31,6 +40,23 @@ export type CmsRole = (typeof cmsRoleValues)[number];
 
 export const testimonyKindValues = ["text", "video"] as const;
 export const testimonyKindEnum = pgEnum("testimony_kind", testimonyKindValues);
+
+export const gatekeeperSexEnum = pgEnum(
+  "gatekeeper_sex",
+  gatekeeperSexValues,
+);
+export const gatekeeperGroupEnum = pgEnum(
+  "gatekeeper_group",
+  gatekeeperGroupValues,
+);
+export const gatekeeperSmsStatusEnum = pgEnum(
+  "gatekeeper_sms_status",
+  gatekeeperSmsStatusValues,
+);
+export const gatekeeperEmailStatusEnum = pgEnum(
+  "gatekeeper_email_status",
+  gatekeeperEmailStatusValues,
+);
 
 export type LyricSection = {
   type: "verse" | "chorus" | "bridge" | "tag" | "intro" | "outro" | "recitation";
@@ -269,6 +295,79 @@ export const newsletterSubscribers = pgTable(
       .defaultNow(),
   },
   (t) => [index("newsletter_subscribers_created_at_idx").on(t.createdAt)],
+);
+
+/**
+ * Gatekeeper retreat registrations. Kept separate from SOR events, Testimony
+ * and the website CMS. Phone numbers are stored as 11 local digits and are
+ * unique so one number cannot trigger repeated participant SMS.
+ */
+export const gatekeeperRegistrations = pgTable(
+  "gatekeeper_registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationNumber: text("registration_number").notNull().unique(),
+    fullName: text("full_name").notNull(),
+    sex: gatekeeperSexEnum("sex").notNull(),
+    group: gatekeeperGroupEnum("group").notNull(),
+    /**
+     * Auto-assigned Bible study group (1–8), balanced across non-invitee
+     * registrations. Invitees do not belong to a Bible study group.
+     */
+    bibleStudyGroup: smallint("bible_study_group"),
+    campus: text("campus").notNull(),
+    phone: text("phone").notNull().unique(),
+    email: text("email").notNull(),
+    arrivalDate: date("arrival_date", { mode: "string" }).notNull(),
+    /** Bearer token for the public "download my ID card" link. */
+    cardToken: text("card_token").notNull().unique(),
+    /** Bearer token embedded in the ID card QR for public verification. */
+    verifyToken: text("verify_token").notNull().unique(),
+    smsStatus: gatekeeperSmsStatusEnum("sms_status")
+      .notNull()
+      .default("not_configured"),
+    smsMessageId: text("sms_message_id"),
+    smsError: text("sms_error"),
+    smsAttempts: integer("sms_attempts").notNull().default(0),
+    smsSentAt: timestamp("sms_sent_at", { withTimezone: true }),
+    /**
+     * Assignment SMS (welcome + Bible study group + programme link). Kept
+     * separately from the legacy welcome columns so existing registrations can
+     * receive the new message once without disturbing earlier history.
+     */
+    groupSmsStatus: gatekeeperSmsStatusEnum("group_sms_status"),
+    groupSmsMessageId: text("group_sms_message_id"),
+    groupSmsError: text("group_sms_error"),
+    groupSmsAttempts: integer("group_sms_attempts").notNull().default(0),
+    groupSmsSentAt: timestamp("group_sms_sent_at", { withTimezone: true }),
+    groupSmsClaimedAt: timestamp("group_sms_claimed_at", { withTimezone: true }),
+    /** Assignment email (Resend), tracked independently from SMS. */
+    emailStatus: gatekeeperEmailStatusEnum("email_status"),
+    emailMessageId: text("email_message_id"),
+    emailError: text("email_error"),
+    emailAttempts: integer("email_attempts").notNull().default(0),
+    emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+    emailClaimedAt: timestamp("email_claimed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("gatekeeper_registrations_arrival_idx").on(t.arrivalDate),
+    index("gatekeeper_registrations_group_idx").on(t.group),
+    index("gatekeeper_registrations_bible_group_idx").on(t.bibleStudyGroup),
+    index("gatekeeper_registrations_created_idx").on(t.createdAt),
+    index("gatekeeper_registrations_sms_idx").on(t.smsStatus),
+    index("gatekeeper_registrations_group_sms_idx").on(t.groupSmsStatus),
+    index("gatekeeper_registrations_email_idx").on(t.emailStatus),
+    check(
+      "gatekeeper_registrations_bible_study_group_check",
+      sql`${t.bibleStudyGroup} between 1 and 8`,
+    ),
+  ],
 );
 
 /*

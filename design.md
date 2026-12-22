@@ -263,6 +263,42 @@ the Testimony admin surface `data-surface="testimony"` (§4.5).
   `events.upcoming.items` start empty — their grids appear once real entries are added.
   Never invent sermons, events, leaders or bank details.
 
+**Gatekeeper portal**
+
+The retreat registration portal at `/gatekeeper` shares this DLCF Lugbe website
+surface — not the SOR admin system. Its route tree is wrapped in
+`data-surface="dlcf-site"` and loads the same Montserrat face: public registration,
+login, ID-card download and QR-verification pages use the photo-led hero → white
+overlapping panel rhythm and DCLM-blue pill CTAs; the public registration page shows
+the retreat flyer uncropped in a website media frame above the white form panel and
+does not expose a sign-in link. Participant-facing registration, ID-card download and
+verification pages use DLCF Lugbe / retreat wording only; “Gatekeeper” is reserved for
+admin URLs, login, dashboard and scanner. `/gatekeeper/register/qr` is a public,
+static, projection-ready DLCF display with a large QR code pointing at the registration
+form. The protected dashboard PWA keeps a dense utility layout beside a website-style
+DCLM sidebar (with a compact mobile header and app tab bar). Its overview is a
+responsive bento grid: a four-card KPI strip (total registered, registered today,
+arrivals today and an animated female-share gauge), an animated daily-activity area
+chart with Registrations / Arrivals tabs, fellowship-group bars, Bible-study columns
+and a two-lane participant-notifications card. Chart reveals use `--site-dur-reveal`
+and collapse under `prefers-reduced-motion`; charts expose text summaries and keyboard
+data navigation.
+Gatekeeper uses the DLCF logo/wordmark with “Gatekeeper” as a product label, but does
+not mount the public `SiteHeader`/`SiteFooter` inside the portal. Its ID cards use the
+DCLM-950/900 dark band, DCLM-500 accent and a white QR tile. Do not style Gatekeeper
+with SOR navy/gold/cream tokens, SOR `Button`/`Badge`, or non-website fonts. The
+dashboard overview covers registered-per-day and newcomers-per-day activity, female
+percentage, fellowship-group distribution, Bible-study-group distribution, the fixed
+programme download button and the five newest registrations with both SMS and email
+status badges. The assignment-SMS and assignment-email panels sit side by side inside
+one notifications card as independent lanes, each with its own progress, readiness
+warning, delivery counts, send/retry action and status message. Participant email
+templates use MJML with DLCF Lugbe blue styling and the DLCF logo; invitees get a
+distinct invited-guest template and SMS without any Bible study group. The mobile tab bar
+adds a scanner at `/gatekeeper/scan`: the QR is decoded on-device from camera frames or
+a chosen photo, and only the QR token is validated server-side against the database —
+images are never uploaded or saved.
+
 **Motion and interaction**
 
 - Header is transparent over the hero and switches to translucent white with blur after
