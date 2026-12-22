@@ -16,7 +16,7 @@ export type GatekeeperScanResult =
         fullName: string;
         registrationNumber: string;
         groupLabel: string;
-        bibleStudyGroupLabel: string | null;
+        bibleStudyGroupLabel: string;
         arrivalDate: string;
       };
     }
@@ -75,10 +75,9 @@ export async function validateGatekeeperScanAction(
       fullName: registration.fullName,
       registrationNumber: registration.registrationNumber,
       groupLabel: gatekeeperGroupLabels[registration.group],
-      bibleStudyGroupLabel:
-        registration.bibleStudyGroup !== null
-          ? gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)
-          : null,
+      bibleStudyGroupLabel: gatekeeperBibleStudyGroupLabel(
+        registration.bibleStudyGroup,
+      ),
       arrivalDate: registration.arrivalDate,
     },
   };

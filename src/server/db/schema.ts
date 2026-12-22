@@ -311,10 +311,10 @@ export const gatekeeperRegistrations = pgTable(
     sex: gatekeeperSexEnum("sex").notNull(),
     group: gatekeeperGroupEnum("group").notNull(),
     /**
-     * Auto-assigned Bible study group (1–8), balanced across non-invitee
-     * registrations. Invitees do not belong to a Bible study group.
+     * Auto-assigned Bible study group (1–8), balanced across all registrations
+     * including invitees.
      */
-    bibleStudyGroup: smallint("bible_study_group"),
+    bibleStudyGroup: smallint("bible_study_group").notNull(),
     campus: text("campus").notNull(),
     phone: text("phone").notNull().unique(),
     email: text("email").notNull(),

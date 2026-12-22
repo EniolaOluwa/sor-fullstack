@@ -83,11 +83,9 @@ export default async function GatekeeperRegistrationPage({
             <GatekeeperBadge tone="neutral">
               {gatekeeperGroupLabels[registration.group]}
             </GatekeeperBadge>
-            {registration.bibleStudyGroup !== null ? (
-              <GatekeeperBadge tone="blue">
-                {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
-              </GatekeeperBadge>
-            ) : null}
+            <GatekeeperBadge tone="blue">
+              {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
+            </GatekeeperBadge>
             <GatekeeperBadge tone={smsTone(registration.groupSmsStatus)}>
               SMS:{" "}
               {registration.groupSmsStatus

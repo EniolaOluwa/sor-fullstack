@@ -44,11 +44,11 @@ Lugbe public website:
   `gatekeeper_session`. Only superadmins and the env account may delete registrations or
   export CSV (enforced in actions and the export route). Registration numbers are
   `FFJ-NNN-NNN-NNN`; card links and QR verification use separate unguessable bearer
-  tokens. Non-invitee participants are automatically assigned a Bible study group (1–8,
-  least populated with lowest-number tie-break, backfilled round-robin); it appears on
-  the ID card and verification surfaces. Invitees (`group = invitee`) have no Bible study
-  group (`bible_study_group` is null) and get invitee-specific SMS/email wording and an
-  invitee MJML email template. Participant notifications are best-effort through two
+  tokens. All participants — including invitees (`group = invitee`) — are automatically
+  assigned a Bible study group (1–8, least populated with lowest-number tie-break,
+  backfilled round-robin); it appears on the ID card and verification surfaces. Invitees
+  additionally get invitee-specific SMS wording and an invitee MJML email template that
+  still include their Bible Study Group. Participant notifications are best-effort through two
   independent channels: SMS via KudiSMS and email via Resend using MJML templates in
   `src/emails/` (compiled by `yarn email:build` into `src/emails/generated/`). Both
   include the fixed `GATEKEEPER_PROGRAM_URL` link, ID card link and DLCF logo (logo in

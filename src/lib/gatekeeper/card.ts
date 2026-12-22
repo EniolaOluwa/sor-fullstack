@@ -1,8 +1,7 @@
 export type GatekeeperCardData = {
   fullName: string;
   registrationNumber: string;
-  /** Null for invitees, who do not belong to a Bible study group. */
-  bibleStudyGroup: number | null;
+  bibleStudyGroup: number;
   theme: string;
   qrDataUrl: string;
   /** Absolute public URL that opens this participant's downloadable card. */

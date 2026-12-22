@@ -89,15 +89,12 @@ export function buildGatekeeperWelcomeMessage(
 ): string {
   const firstName = registration.fullName.split(" ")[0] || registration.fullName;
   const cardUrl = gatekeeperCardUrl(registration.cardToken);
+  const bibleGroup = ` Your Bible Study Group is ${gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}.`;
 
   if (registration.group === "invitee") {
-    return `Dear ${firstName}, thank you for accepting our invitation to ${GATEKEEPER_THEME}! Your registration number is ${registration.registrationNumber}. Download the programme: ${programUrl} View your ID card: ${cardUrl}`;
+    return `Dear ${firstName}, thank you for accepting our invitation to ${GATEKEEPER_THEME}! Your registration number is ${registration.registrationNumber}.${bibleGroup} Download the programme: ${programUrl} View your ID card: ${cardUrl}`;
   }
 
-  const bibleGroup =
-    registration.bibleStudyGroup !== null
-      ? ` Your Bible Study Group is ${gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}.`
-      : "";
   return `Welcome to ${GATEKEEPER_THEME}, ${firstName}! Your registration number is ${registration.registrationNumber}.${bibleGroup} Download the programme: ${programUrl} View your ID card: ${cardUrl}`;
 }
 

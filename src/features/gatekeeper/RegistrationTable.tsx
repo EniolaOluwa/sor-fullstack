@@ -56,9 +56,7 @@ export default function RegistrationTable({ rows }: RegistrationTableProps) {
                     {gatekeeperGroupLabels[row.group]}
                   </GatekeeperBadge>
                   <span className={styles.bibleGroup}>
-                    {row.bibleStudyGroup !== null
-                      ? gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)
-                      : "No Bible group"}
+                    {gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)}
                   </span>
                 </div>
               </td>
