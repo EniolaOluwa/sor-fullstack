@@ -448,15 +448,13 @@ function ScanResult({
             </dt>
             <dd>{registration.groupLabel}</dd>
           </div>
-          {registration.bibleStudyGroupLabel ? (
-            <div className={styles.detail}>
-              <dt>
-                <Users size={15} strokeWidth={2.1} aria-hidden="true" />
-                Bible study
-              </dt>
-              <dd>{registration.bibleStudyGroupLabel}</dd>
-            </div>
-          ) : null}
+          <div className={styles.detail}>
+            <dt>
+              <Users size={15} strokeWidth={2.1} aria-hidden="true" />
+              Bible study
+            </dt>
+            <dd>{registration.bibleStudyGroupLabel}</dd>
+          </div>
           <div className={styles.detail}>
             <dt>
               <CalendarCheck size={15} strokeWidth={2.1} aria-hidden="true" />

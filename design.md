@@ -294,7 +294,7 @@ status badges. The assignment-SMS and assignment-email panels sit side by side i
 one notifications card as independent lanes, each with its own progress, readiness
 warning, delivery counts, send/retry action and status message. Participant email
 templates use MJML with DLCF Lugbe blue styling and the DLCF logo; invitees get a
-distinct invited-guest template and SMS without any Bible study group. The mobile tab bar
+distinct invited-guest template and SMS that still include their Bible Study Group. The mobile tab bar
 adds a scanner at `/gatekeeper/scan`: the QR is decoded on-device from camera frames or
 a chosen photo, and only the QR token is validated server-side against the database —
 images are never uploaded or saved.

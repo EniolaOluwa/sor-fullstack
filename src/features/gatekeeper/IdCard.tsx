@@ -173,37 +173,26 @@ async function renderCardPng(
     );
   });
 
-  const hasBibleStudyGroup = card.bibleStudyGroup !== null;
-
-  // Bible study group (invitees do not have one).
-  if (card.bibleStudyGroup !== null) {
-    context.fillStyle = accentSoft;
-    context.font = `700 17px ${display}`;
-    context.fillText("BIBLE STUDY GROUP", pad, 506);
-    context.fillStyle = ink;
-    context.font = `800 40px ${display}`;
-    context.fillText(
-      gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup),
-      pad,
-      552,
-      textWidth,
-    );
-  }
-
-  // Registration number.
-  const registrationLabelY = hasBibleStudyGroup ? 608 : 594;
-  const registrationNumberY = hasBibleStudyGroup ? 654 : 650;
+  // Bible study group.
   context.fillStyle = accentSoft;
   context.font = `700 17px ${display}`;
-  context.fillText("REGISTRATION NUMBER", pad, registrationLabelY);
+  context.fillText("BIBLE STUDY GROUP", pad, 506);
   context.fillStyle = ink;
-  context.font = `600 42px ${mono}`;
+  context.font = `800 40px ${display}`;
   context.fillText(
-    card.registrationNumber,
+    gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup),
     pad,
-    registrationNumberY,
+    552,
     textWidth,
   );
+
+  // Registration number.
+  context.fillStyle = accentSoft;
+  context.font = `700 17px ${display}`;
+  context.fillText("REGISTRATION NUMBER", pad, 608);
+  context.fillStyle = ink;
+  context.font = `600 42px ${mono}`;
+  context.fillText(card.registrationNumber, pad, 654, textWidth);
 
   // QR panel.
   context.fillStyle = ink;
@@ -286,14 +275,12 @@ export default function IdCard({ card }: IdCardProps) {
               <span className={styles.label}>Participant</span>
               <p className={styles.name}>{card.fullName}</p>
             </div>
-            {card.bibleStudyGroup !== null ? (
-              <div className={styles.identity}>
-                <span className={styles.label}>Bible study group</span>
-                <p className={styles.group}>
-                  {gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup)}
-                </p>
-              </div>
-            ) : null}
+            <div className={styles.identity}>
+              <span className={styles.label}>Bible study group</span>
+              <p className={styles.group}>
+                {gatekeeperBibleStudyGroupLabel(card.bibleStudyGroup)}
+              </p>
+            </div>
             <div className={styles.identity}>
               <span className={styles.label}>Registration number</span>
               <p className={styles.number} data-card-number>

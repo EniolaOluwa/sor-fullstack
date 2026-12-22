@@ -99,6 +99,25 @@
           Registration number:
           <strong style="color: #0b2a4a">{{registrationNumber}}</strong>
         </mj-text>
+        <mj-text
+          color="#165b9c"
+          font-size="11px"
+          font-weight="700"
+          letter-spacing="0.14em"
+          text-transform="uppercase"
+          padding-top="20px"
+        >
+          YOUR BIBLE STUDY GROUP
+        </mj-text>
+        <mj-text
+          color="#0b2a4a"
+          font-size="28px"
+          font-weight="800"
+          line-height="1.1"
+          padding-top="4px"
+        >
+          {{groupLabel}}
+        </mj-text>
         <mj-divider border-color="#ddeefc" padding="22px 0 8px" />
         <mj-text color="#0b2a4a" font-size="15px" padding-bottom="8px">
           Download the retreat programme and keep your invited guest ID card

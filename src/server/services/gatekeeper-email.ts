@@ -88,20 +88,23 @@ export function buildGatekeeperNotificationEmail(
     registration.fullName.trim().split(/\s+/)[0] || registration.fullName;
   const cardUrl = gatekeeperCardUrl(registration.cardToken);
   const logoUrl = getEmailLogoUrl();
+  const groupLabel = gatekeeperBibleStudyGroupLabel(
+    registration.bibleStudyGroup,
+  );
   const footer = [
     "This is an automated message; replies are not monitored. If you need help, speak to a gatekeeper or the registration desk.",
   ];
 
   if (registration.group === "invitee") {
     const subject = `You're our invited guest | ${GATEKEEPER_THEME}`;
-    const preview =
-      "Your invitation is confirmed. Download the retreat programme and view your ID card.";
+    const preview = `Your Bible Study Group is ${groupLabel}. Your invitation is confirmed. Download the retreat programme and view your ID card.`;
 
     const html = fillTemplate(inviteeNotificationHtml, {
       title: escapeHtml(subject),
       preview: escapeHtml(preview),
       theme: escapeHtml(GATEKEEPER_THEME),
       firstName: escapeHtml(firstName),
+      groupLabel: escapeHtml(groupLabel),
       registrationNumber: escapeHtml(registration.registrationNumber),
       programUrl: escapeHtml(programUrl),
       cardUrl: escapeHtml(cardUrl),
@@ -116,6 +119,7 @@ export function buildGatekeeperNotificationEmail(
       "",
       `Thank you for accepting our invitation to ${GATEKEEPER_THEME}. Your place is confirmed.`,
       "",
+      `Bible Study Group: ${groupLabel}`,
       `Registration number: ${registration.registrationNumber}`,
       "",
       `Download the retreat programme: ${programUrl}`,
@@ -129,10 +133,6 @@ export function buildGatekeeperNotificationEmail(
     return { subject, html, text };
   }
 
-  const groupLabel =
-    registration.bibleStudyGroup !== null
-      ? gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)
-      : "Not assigned";
   const subject = `Your Bible Study Group and Retreat Programme | ${GATEKEEPER_THEME}`;
   const preview = `Your Bible Study Group is ${groupLabel}. Download the retreat programme and view your ID card.`;
 

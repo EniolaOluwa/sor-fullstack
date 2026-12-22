@@ -47,14 +47,12 @@ export default async function GatekeeperVerifyPage({
               <dt>Group</dt>
               <dd>{gatekeeperGroupLabels[registration.group]}</dd>
             </div>
-            {registration.bibleStudyGroup !== null ? (
-              <div className={styles.detail}>
-                <dt>Bible study group</dt>
-                <dd>
-                  {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
-                </dd>
-              </div>
-            ) : null}
+            <div className={styles.detail}>
+              <dt>Bible study group</dt>
+              <dd>
+                {gatekeeperBibleStudyGroupLabel(registration.bibleStudyGroup)}
+              </dd>
+            </div>
             <div className={styles.detail}>
               <dt>Retreat</dt>
               <dd>{GATEKEEPER_THEME}</dd>

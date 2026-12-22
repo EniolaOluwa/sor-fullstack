@@ -70,11 +70,9 @@ export default function RecentRegistrations({ rows }: RecentRegistrationsProps) 
                 <GatekeeperBadge tone="neutral">
                   {gatekeeperGroupLabels[row.group]}
                 </GatekeeperBadge>
-                {row.bibleStudyGroup !== null ? (
-                  <span className={styles.bible}>
-                    {gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)}
-                  </span>
-                ) : null}
+                <span className={styles.bible}>
+                  {gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)}
+                </span>
                 <span className={styles.arrival}>
                   <CalendarDays size={13} strokeWidth={2.1} aria-hidden="true" />
                   <time dateTime={row.arrivalDate}>

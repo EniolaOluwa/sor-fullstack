@@ -65,11 +65,7 @@ function buildCsv(rows: GatekeeperRegistration[]): string {
         safeCell(row.registrationNumber),
         safeCell(gatekeeperSexLabels[row.sex]),
         safeCell(gatekeeperGroupLabels[row.group]),
-        safeCell(
-          row.bibleStudyGroup !== null
-            ? gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)
-            : "",
-        ),
+        safeCell(gatekeeperBibleStudyGroupLabel(row.bibleStudyGroup)),
         safeCell(row.campus),
         phoneCell(row.phone),
         safeCell(row.email),

@@ -161,23 +161,18 @@ export async function createGatekeeperRegistration(
           return { ok: false, reason: "phone_exists" } as const;
         }
 
-        let bibleStudyGroup: number | null = null;
-        if (input.group !== "invitee") {
-          const groupRows = await tx
-            .select({
-              group: gatekeeperRegistrations.bibleStudyGroup,
-              value: count(),
-            })
-            .from(gatekeeperRegistrations)
-            .groupBy(gatekeeperRegistrations.bibleStudyGroup);
-          const groupCounts = new Map<number, number>();
-          for (const row of groupRows) {
-            if (row.group !== null) {
-              groupCounts.set(row.group, Number(row.value));
-            }
-          }
-          bibleStudyGroup = pickBalancedBibleStudyGroup(groupCounts);
+        const groupRows = await tx
+          .select({
+            group: gatekeeperRegistrations.bibleStudyGroup,
+            value: count(),
+          })
+          .from(gatekeeperRegistrations)
+          .groupBy(gatekeeperRegistrations.bibleStudyGroup);
+        const groupCounts = new Map<number, number>();
+        for (const row of groupRows) {
+          groupCounts.set(row.group, Number(row.value));
         }
+        const bibleStudyGroup = pickBalancedBibleStudyGroup(groupCounts);
         const [registration] = await tx
           .insert(gatekeeperRegistrations)
           .values({
@@ -484,9 +479,7 @@ export async function getGatekeeperStats(): Promise<GatekeeperStats> {
 
   const bibleGroupCounts = new Map<number, number>();
   for (const row of bibleGroupRows) {
-    if (row.group !== null) {
-      bibleGroupCounts.set(row.group, Number(row.value));
-    }
+    bibleGroupCounts.set(row.group, Number(row.value));
   }
   const byBibleStudyGroup: GatekeeperBibleGroupCount[] =
     gatekeeperBibleStudyGroupValues.map((group) => ({
