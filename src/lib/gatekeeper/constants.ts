@@ -9,6 +9,10 @@ export const GATEKEEPER_THEME = "Fresh Focus on Jesus Our Redeemer";
 export const GATEKEEPER_ID_PREFIX = "FFJ";
 export const GATEKEEPER_TIME_ZONE = "Africa/Lagos";
 export const GATEKEEPER_PAGE_SIZE = 20;
+/** First selectable retreat arrival date (date-only, Lagos calendar). */
+export const GATEKEEPER_ARRIVAL_START_DATE = "2026-12-24";
+/** Overview dashboard background refresh cadence. */
+export const GATEKEEPER_OVERVIEW_POLL_INTERVAL_MS = 5 * 60 * 1000;
 
 export const GATEKEEPER_BASE_PATH = "/gatekeeper";
 export const GATEKEEPER_LOGIN_PATH = "/gatekeeper/login";
