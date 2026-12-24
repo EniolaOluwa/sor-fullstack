@@ -5,6 +5,7 @@ import { ArrowRight, Download, QrCode } from "lucide-react";
 import CtaLink from "@/features/church-site/CtaLink";
 import EmailPanel from "@/features/gatekeeper/EmailPanel";
 import GroupSmsPanel from "@/features/gatekeeper/GroupSmsPanel";
+import RefreshControl from "@/features/gatekeeper/RefreshControl";
 import ActivityChart from "@/features/gatekeeper/overview/ActivityChart";
 import {
   BibleStudyCard,
@@ -13,6 +14,7 @@ import {
 } from "@/features/gatekeeper/overview/OverviewMetrics";
 import RecentRegistrations from "@/features/gatekeeper/overview/RecentRegistrations";
 import {
+  GATEKEEPER_OVERVIEW_POLL_INTERVAL_MS,
   GATEKEEPER_REGISTRATIONS_PATH,
   GATEKEEPER_REGISTER_PATH,
   GATEKEEPER_REGISTER_QR_PATH,
@@ -75,6 +77,9 @@ export default async function GatekeeperDashboardPage() {
           <h1 className={styles.title}>Welcome, {firstName}</h1>
         </div>
         <div className={styles.headerActions}>
+          <RefreshControl
+            pollIntervalMs={GATEKEEPER_OVERVIEW_POLL_INTERVAL_MS}
+          />
           {smsReadiness.programUrl ? (
             <a
               href={smsReadiness.programUrl}

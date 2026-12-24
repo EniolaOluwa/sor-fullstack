@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createInsertSchema, createUpdateSchema } from "drizzle-zod";
 import {
+  GATEKEEPER_ARRIVAL_START_DATE,
   gatekeeperGroupValues,
   gatekeeperSexValues,
   gatekeeperSmsStatusValues,
@@ -164,6 +165,11 @@ const gatekeeperArrivalDate = z
     "Date of arrival cannot be in the future.",
   );
 
+const gatekeeperRegistrationArrivalDate = gatekeeperArrivalDate.refine(
+  (value) => value >= GATEKEEPER_ARRIVAL_START_DATE,
+  "Date of arrival must be on or after 24 December 2026.",
+);
+
 export const gatekeeperRegistrationInputSchema = z.object({
   fullName: gatekeeperName,
   sex: z.enum(gatekeeperSexValues, { error: "Select your sex." }),
@@ -171,10 +177,15 @@ export const gatekeeperRegistrationInputSchema = z.object({
   campus: gatekeeperCampus,
   phone: gatekeeperPhone,
   email: gatekeeperEmail,
-  arrivalDate: gatekeeperArrivalDate,
+  arrivalDate: gatekeeperRegistrationArrivalDate,
 });
 
-export const gatekeeperAdminUpdateSchema = gatekeeperRegistrationInputSchema;
+// Admins can still correct legacy registrations whose arrival predates the
+// retreat start date; only the "not in the future" rule applies there.
+export const gatekeeperAdminUpdateSchema =
+  gatekeeperRegistrationInputSchema.extend({
+    arrivalDate: gatekeeperArrivalDate,
+  });
 
 export type GatekeeperRegistrationInput = z.infer<
   typeof gatekeeperRegistrationInputSchema

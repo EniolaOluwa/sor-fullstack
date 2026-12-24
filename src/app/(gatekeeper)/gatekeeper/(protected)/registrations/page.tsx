@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Download, ExternalLink, Search, X } from "lucide-react";
 import Pagination from "@/features/gatekeeper/Pagination";
+import RefreshControl from "@/features/gatekeeper/RefreshControl";
 import RegistrationTable from "@/features/gatekeeper/RegistrationTable";
 import {
   gatekeeperEmailStatusLabels,
@@ -79,6 +80,7 @@ export default async function GatekeeperRegistrationsPage({
         </div>
 
         <div className={styles.headerActions}>
+          <RefreshControl />
           <a
             href={GATEKEEPER_REGISTER_PATH}
             target="_blank"
