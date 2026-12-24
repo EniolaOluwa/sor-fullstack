@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import GatekeeperBrand from "@/features/gatekeeper/GatekeeperBrand";
+import RegistrationWelcomeToasts from "@/features/gatekeeper/RegistrationWelcomeToasts";
 import { GATEKEEPER_THEME } from "@/lib/gatekeeper/constants";
 import { gatekeeperRegisterUrl } from "@/lib/gatekeeper/urls";
 import styles from "./page.module.css";
@@ -53,6 +54,8 @@ export default async function GatekeeperRegisterQrPage() {
           <p className={styles.qrCaption}>Scan to register</p>
         </section>
       </main>
+
+      <RegistrationWelcomeToasts />
     </div>
   );
 }

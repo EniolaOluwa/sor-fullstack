@@ -63,6 +63,7 @@ export const SITE_NAV: NavItem[] = [
   },
   { kind: "link", label: "Messages", href: "/messages" },
   { kind: "link", label: "Events", href: "/events" },
+  { kind: "link", label: "Forum", href: "/forum" },
   { kind: "link", label: "Giving", href: "/giving" },
 ];
 

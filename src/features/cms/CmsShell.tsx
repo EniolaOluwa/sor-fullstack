@@ -7,10 +7,13 @@ import type { ReactNode } from "react";
 import {
   ExternalLink,
   FileText,
+  Flag,
   Images,
   LayoutDashboard,
   LogOut,
   Mail,
+  MessageSquare,
+  Tags,
   UserCircle,
   Users,
 } from "lucide-react";
@@ -43,6 +46,32 @@ export default function CmsShell({ basePath, user, children }: CmsShellProps) {
     [styles.navLink, active ? styles.navLinkActive : ""]
       .filter(Boolean)
       .join(" ");
+
+  const forumThreadsActive =
+    isExact("/forum") ||
+    (isSection("/forum") &&
+      !isSection("/forum/reports") &&
+      !isSection("/forum/topics"));
+  const forumLinks = [
+    {
+      href: `${basePath}/forum`,
+      label: "Threads",
+      icon: MessageSquare,
+      active: forumThreadsActive,
+    },
+    {
+      href: `${basePath}/forum/reports`,
+      label: "Reports",
+      icon: Flag,
+      active: isSection("/forum/reports"),
+    },
+    {
+      href: `${basePath}/forum/topics`,
+      label: "Topics",
+      icon: Tags,
+      active: isSection("/forum/topics"),
+    },
+  ];
 
   const manageLinks = [
     { href: `${basePath}/media`, label: "Media library", icon: Images },
@@ -107,6 +136,27 @@ export default function CmsShell({ basePath, user, children }: CmsShellProps) {
                     >
                       <FileText size={16} strokeWidth={2} aria-hidden="true" />
                       {doc.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className={styles.navGroup}>
+            <p className={styles.navGroupLabel}>Community</p>
+            <ul className={styles.navList}>
+              {forumLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={navLinkClass(item.active)}
+                      aria-current={item.active ? "page" : undefined}
+                    >
+                      <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                      {item.label}
                     </Link>
                   </li>
                 );

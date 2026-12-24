@@ -52,6 +52,7 @@ Useful commands:
 | `KUDISMS_API_TOKEN`, `KUDISMS_SENDER_ID`, optional `KUDISMS_BASE_URL` | Best-effort Gatekeeper welcome SMS through KudiSMS. Unset leaves registrations successful with SMS status `not_configured`. |
 | `CMS_PATH` | Secret single-segment URL for the CMS, e.g. `manage-xxxxxxxxxxxx` (8–64 chars, `[A-Za-z0-9_-]`). Unset/invalid disables the CMS. Never commit or list it in robots.txt/sitemap. |
 | `CMS_SESSION_SECRET` | Separate iron-session password (≥ 32 chars) for CMS accounts |
+| `FORUM_SESSION_SECRET` | Optional iron-session password (≥ 32 chars) for retreat forum participants. When unset, a forum-specific key is derived from `SESSION_SECRET`. |
 | `CMS_OWNER_NAME`, `CMS_OWNER_EMAIL`, `CMS_OWNER_PASSWORD` | First CMS owner created by `yarn cms:seed` |
 | `IG_OEMBED_TOKEN` | Optional Instagram oEmbed auto-fill |
 

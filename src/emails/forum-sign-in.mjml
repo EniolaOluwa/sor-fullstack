@@ -1,0 +1,126 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-title>{{title}}</mj-title>
+    <mj-preview>{{preview}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Montserrat, Arial, Helvetica, sans-serif" />
+      <mj-text color="#0b2a4a" font-size="15px" line-height="1.65" />
+      <mj-button
+        background-color="#1d72c2"
+        color="#ffffff"
+        border-radius="999px"
+        font-family="Montserrat, Arial, Helvetica, sans-serif"
+        font-weight="700"
+        font-size="13px"
+        inner-padding="14px 24px"
+        letter-spacing="0.04em"
+      />
+    </mj-attributes>
+    <mj-style>
+      .section-top { border-radius: 18px 18px 0 0; overflow: hidden; }
+      .section-bottom { border-radius: 0 0 18px 18px; overflow: hidden; }
+      a { text-decoration: none; }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#f0f7fe" width="600px">
+    <mj-section padding="24px 0 0">
+      <mj-column>
+        <mj-image
+          src="{{logoUrl}}"
+          width="72px"
+          alt="DLCF Lugbe logo"
+          padding-bottom="8px"
+        />
+        <mj-text
+          align="center"
+          color="#165b9c"
+          font-size="12px"
+          font-weight="700"
+          letter-spacing="0.18em"
+          text-transform="uppercase"
+        >
+          DLCF LUGBE
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section
+      css-class="section-top"
+      background-color="#071b30"
+      padding="36px 28px 34px"
+    >
+      <mj-column>
+        <mj-text
+          color="#b8dcf8"
+          font-size="11px"
+          font-weight="700"
+          letter-spacing="0.16em"
+          text-transform="uppercase"
+        >
+          RETREAT FORUM
+        </mj-text>
+        <mj-text
+          color="#ffffff"
+          font-size="28px"
+          font-weight="800"
+          line-height="1.15"
+          padding-top="8px"
+        >
+          Your sign-in link
+        </mj-text>
+        <mj-text color="#ddeefc" font-size="15px" padding-top="14px">
+          Hello {{firstName}}, use the button below to join the conversation.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="0 28px">
+      <mj-column width="100%">
+        <mj-text color="#0b2a4a" font-size="15px" padding-top="28px">
+          This link signs you in as a registered guest so you can start threads
+          and reply. It can only be used once and expires shortly.
+        </mj-text>
+        <mj-button href="{{forumUrl}}" align="left" padding="8px 0 0">
+          Sign in to the forum
+        </mj-button>
+        <mj-text
+          color="#5b6b7c"
+          font-size="12px"
+          line-height="1.6"
+          padding-top="24px"
+        >
+          If the button does not work, open this link:<br />
+          <a href="{{forumUrl}}" style="color: #1d72c2">{{forumUrl}}</a>
+        </mj-text>
+        <mj-text color="#5b6b7c" font-size="12px" line-height="1.6">
+          If you did not ask for this link, you can ignore this email. A newer
+          request replaces this link.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section
+      css-class="section-bottom"
+      background-color="#ffffff"
+      padding="20px 28px 28px"
+    >
+      <mj-column>
+        <mj-text color="#5b6b7c" font-size="12px" line-height="1.6" padding-top="0">
+          This is an automated message; replies are not monitored.
+        </mj-text>
+        <mj-text color="#8aa0b5" font-size="11px" padding-top="12px">
+          DLCF Lugbe · Retreat forum
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="18px 0 28px">
+      <mj-column>
+        <mj-text align="center" color="#8aa0b5" font-size="11px">
+          You are receiving this email because a sign-in link was requested for
+          a retreat registration using this address.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
