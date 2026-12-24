@@ -1,0 +1,128 @@
+.region {
+  position: fixed;
+  z-index: var(--z-toast);
+  bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: min(48rem, calc(100vw - var(--space-8)));
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-dclm-100);
+  border-radius: var(--site-radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--site-shadow-lift);
+  pointer-events: auto;
+  animation: toast-in var(--dur-slow) var(--site-ease-out) both;
+}
+
+.accent {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-image: linear-gradient(
+    180deg,
+    var(--color-dclm-500),
+    var(--color-dclm-700)
+  );
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 2.8vw, var(--site-display-md));
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: var(--site-tracking-display);
+  overflow-wrap: anywhere;
+}
+
+.dismiss {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--site-icon-btn);
+  height: var(--site-icon-btn);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.dismiss:hover {
+  background-color: var(--color-dclm-50);
+  color: var(--color-dclm-800);
+}
+
+.dismiss:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dismiss svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .region {
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - var(--space-8));
+  }
+
+  .toast {
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: toast-fade-in;
+  }
+
+  .dismiss {
+    transition: none;
+  }
+}

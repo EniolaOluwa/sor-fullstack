@@ -4,6 +4,11 @@ import {
   CMS_SESSION_COOKIE_NAME,
   normalizeCmsSlug,
 } from "@/lib/cms/constants";
+import {
+  isHeldPublicWebsitePath,
+  isPublicWebsiteLive,
+  PUBLIC_WEBSITE_HOLDING_PATH,
+} from "@/lib/website/launch-mode";
 import { SESSION_COOKIE_NAME } from "@/server/auth/constants";
 import { GATEKEEPER_SESSION_COOKIE_NAME } from "@/server/gatekeeper/constants";
 
@@ -16,6 +21,9 @@ import { GATEKEEPER_SESSION_COOKIE_NAME } from "@/server/gatekeeper/constants";
  * 3. Keep the CMS out of search/AEO: noindex response headers, no-referrer and
  *    no-store on every CMS response. Authentication is still enforced in the
  *    CMS layout and in every server action.
+ * 4. Hold the public marketing pages behind the under-construction screen while
+ *    `PUBLIC_WEBSITE_LIVE` is off. Gatekeeper, forum, Testimony, admin, APIs and
+ *    the secret CMS path are deliberately untouched.
  */
 
 const CMS_HEADERS: Record<string, string> = {
@@ -42,6 +50,11 @@ function notFoundResponse(): NextResponse {
       "X-Robots-Tag": "noindex, nofollow, noarchive",
     },
   });
+}
+
+function withHoldingHeaders(response: NextResponse): NextResponse {
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return response;
 }
 
 function withGatekeeperHeaders(
@@ -142,32 +155,44 @@ export function proxy(request: NextRequest) {
   }
 
   // --- Secret CMS entry path ------------------------------------------------
+  // Resolve the CMS before the launch switch so a secret CMS slug can never be
+  // shadowed, even if it happens to match a public website path.
   const slug = normalizeCmsSlug(process.env.CMS_PATH);
-  if (!slug) return NextResponse.next();
+  if (slug) {
+    const base = `/${slug}`;
+    const isCmsPath = pathname === base || pathname.startsWith(`${base}/`);
 
-  const base = `/${slug}`;
-  if (pathname !== base && !pathname.startsWith(`${base}/`)) {
-    return NextResponse.next();
+    if (isCmsPath) {
+      const subpath = pathname.slice(base.length) || "/";
+      const isLogin = subpath === "/login" || subpath === "/login/";
+      const hasCmsCookie = request.cookies.has(CMS_SESSION_COOKIE_NAME);
+
+      if (!isLogin && !hasCmsCookie) {
+        const url = request.nextUrl.clone();
+        url.pathname = `${base}/login`;
+        url.search = "";
+        return withCmsHeaders(NextResponse.redirect(url));
+      }
+
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname =
+        subpath === "/" || subpath === ""
+          ? CMS_INTERNAL_BASE
+          : `${CMS_INTERNAL_BASE}${subpath}`;
+
+      return withCmsHeaders(NextResponse.rewrite(rewriteUrl));
+    }
   }
 
-  const subpath = pathname.slice(base.length) || "/";
-  const isLogin = subpath === "/login" || subpath === "/login/";
-  const hasCmsCookie = request.cookies.has(CMS_SESSION_COOKIE_NAME);
-
-  if (!isLogin && !hasCmsCookie) {
+  // --- Public website launch switch ----------------------------------------
+  if (!isPublicWebsiteLive() && isHeldPublicWebsitePath(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = `${base}/login`;
+    url.pathname = PUBLIC_WEBSITE_HOLDING_PATH;
     url.search = "";
-    return withCmsHeaders(NextResponse.redirect(url));
+    return withHoldingHeaders(NextResponse.rewrite(url));
   }
 
-  const rewriteUrl = request.nextUrl.clone();
-  rewriteUrl.pathname =
-    subpath === "/" || subpath === ""
-      ? CMS_INTERNAL_BASE
-      : `${CMS_INTERNAL_BASE}${subpath}`;
-
-  return withCmsHeaders(NextResponse.rewrite(rewriteUrl));
+  return NextResponse.next();
 }
 
 export const config = {
