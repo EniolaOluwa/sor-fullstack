@@ -1,0 +1,190 @@
+.cta {
+  --cta-bg: var(--site-cta-bg);
+  --cta-bg-hover: var(--site-cta-bg-hover);
+  --cta-fg: var(--site-on-dark);
+  --cta-border: transparent;
+  --cta-shadow: var(--site-shadow-cta);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  color: var(--cta-fg);
+  font-family: var(--font-display);
+  font-size: var(--site-cta-font);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  transition:
+    color var(--dur-base) var(--site-ease-out),
+    transform var(--dur-base) var(--site-ease-out);
+}
+
+.label,
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cta-bg);
+  border: 1px solid var(--cta-border);
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    border-color var(--dur-base) var(--site-ease-out),
+    color var(--dur-base) var(--site-ease-out),
+    transform var(--dur-base) var(--site-ease-out);
+}
+
+.label {
+  min-height: var(--site-cta-h);
+  padding: 0 var(--site-cta-px);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  box-shadow: var(--cta-shadow);
+}
+
+.arrow {
+  flex: 0 0 var(--site-cta-h);
+  width: var(--site-cta-h);
+  height: var(--site-cta-h);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--cta-shadow);
+}
+
+.arrow svg {
+  width: var(--site-cta-arrow-size);
+  height: var(--site-cta-arrow-size);
+}
+
+.label,
+.arrow svg {
+  position: relative;
+  z-index: 1;
+}
+
+.cta:hover .label,
+.cta:hover .arrow {
+  background-color: var(--cta-bg-hover);
+  border-color: var(--cta-border-hover, var(--cta-bg-hover));
+}
+
+.cta:hover .arrow {
+  transform: translateX(var(--space-1));
+}
+
+.cta:active .label,
+.cta:active .arrow {
+  transform: translateY(1px);
+}
+
+/* Solid blue — default on light and photo surfaces. */
+
+.solid {
+  --cta-bg: var(--site-cta-bg);
+  --cta-bg-hover: var(--site-cta-bg-hover);
+  --cta-fg: var(--site-on-dark);
+}
+
+/* White — for deep navy bands. */
+
+.light {
+  --cta-bg: var(--color-surface);
+  --cta-bg-hover: var(--color-dclm-50);
+  --cta-fg: var(--color-dclm-950);
+  --cta-border: var(--color-surface);
+  --cta-border-hover: var(--color-dclm-50);
+  --cta-shadow: none;
+}
+
+/* Outline — secondary action on light surfaces. */
+
+.outline {
+  --cta-bg: transparent;
+  --cta-bg-hover: var(--color-dclm-600);
+  --cta-fg: var(--color-dclm-700);
+  --cta-border: var(--color-border-strong);
+  --cta-border-hover: var(--color-dclm-600);
+  --cta-shadow: none;
+}
+
+.outline:hover {
+  color: var(--site-on-dark);
+}
+
+/* Inline text action with a circled arrow — cards, quiet links. */
+
+.inline,
+.inlineLight {
+  --cta-bg: transparent;
+  --cta-bg-hover: transparent;
+  --cta-fg: var(--color-dclm-700);
+  --cta-border: transparent;
+  --cta-border-hover: transparent;
+  --cta-shadow: none;
+
+  gap: var(--space-3);
+  font-size: var(--text-base);
+}
+
+.inline .label,
+.inline .arrow,
+.inlineLight .label,
+.inlineLight .arrow {
+  min-height: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.inlineLight {
+  --cta-fg: var(--site-on-dark);
+}
+
+.inline .arrow,
+.inlineLight .arrow {
+  width: var(--site-icon-btn);
+  height: var(--site-icon-btn);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    color var(--dur-base) var(--site-ease-out),
+    transform var(--dur-base) var(--site-ease-out);
+}
+
+.inline:hover,
+.inlineLight:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.inline:hover .arrow {
+  background-color: var(--color-dclm-600);
+  border-color: var(--color-dclm-600);
+  color: var(--color-surface);
+  text-decoration: none;
+}
+
+.inlineLight:hover .arrow {
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
+  color: var(--color-dclm-950);
+  text-decoration: none;
+}
+
+.inline:hover .label,
+.inline:active .label,
+.inlineLight:hover .label,
+.inlineLight:active .label {
+  background-color: transparent;
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .label {
+    padding: 0 var(--space-6);
+  }
+}

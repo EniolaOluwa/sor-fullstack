@@ -1,0 +1,31 @@
+{
+  "id": "/gatekeeper",
+  "name": "Gatekeeper — Fresh Focus on Jesus Our Redeemer",
+  "short_name": "Gatekeeper",
+  "description": "Manage retreat registrations, ID cards and gate verification for Fresh Focus on Jesus Our Redeemer.",
+  "start_url": "/gatekeeper",
+  "scope": "/gatekeeper",
+  "display": "standalone",
+  "background_color": "#F5F9FD",
+  "theme_color": "#071B30",
+  "icons": [
+    {
+      "src": "/gatekeeper/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/gatekeeper/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/gatekeeper/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

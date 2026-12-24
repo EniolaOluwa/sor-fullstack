@@ -22,6 +22,21 @@
   --color-ink-900: #1a1610;
   --color-ink-500: #6b6355;
 
+  /* DCLM blue scale — public DLCF Lugbe website (design.md §4.4) */
+  --color-dclm-50: #f0f7fe;
+  --color-dclm-100: #ddeefc;
+  --color-dclm-200: #b8dcf8;
+  --color-dclm-300: #8ac5f2;
+  --color-dclm-400: #5baaeb;
+  --color-dclm-500: #338fe0;
+  --color-dclm-600: #1d72c2;
+  --color-dclm-700: #165b9c;
+  --color-dclm-800: #103f6d;
+  --color-dclm-900: #0b2a4a;
+  --color-dclm-950: #071b30;
+  --color-mist-50: #f5f9fd;
+  --color-mist-100: #ebf3fa;
+
   /* Semantic — light surfaces (audience, admin) */
   --color-bg: var(--color-cream-50);
   --color-surface: #ffffff;
@@ -143,12 +158,11 @@
 }
 
 /*
- * DLCF Lugbe surfaces: the public landing page and the standalone Testimony
- * product. A quiet, light, black-on-white editorial system — the church logo
- * is the only color on the page. Deliberately different from the SOR surfaces.
+ * Testimony admin surface: the internal standalone workspace keeps its quiet,
+ * light, black-on-white editorial system (design.md §4.5). The public
+ * `/testimony` page now uses the DLCF public website shell and tokens.
  */
-[data-surface="testimony"],
-[data-surface="dlcf"] {
+[data-surface="testimony"] {
   color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
@@ -173,12 +187,6 @@
   --testimony-tracking-tight: -0.02em;
   --testimony-tracking-label: 0.2em;
 
-  /* Public DLCF Lugbe landing page */
-  --dlcf-hero: clamp(2rem, 4vw, 3rem);
-  --dlcf-title: clamp(1.125rem, 2vw, 1.375rem);
-  --dlcf-wash: var(--testimony-wash);
-  --dlcf-glow: var(--testimony-glow);
-
   /* Testimony motion */
   --testimony-dur-enter: 650ms;
   --testimony-dur-ui: 240ms;
@@ -193,6 +201,196 @@
     rgb(16 16 20 / 0) 62%
   );
   --testimony-overlay: rgb(0 0 0 / 0.62);
+}
+
+/*
+ * DLCF Lugbe public website — photo-led, DCLM blue, full-bleed marketing
+ * surface. The exact DCLM primary (#338FE0) stays for large accents and
+ * graphics; interactive blue is #1D72C2 so white button text reaches AA.
+ */
+[data-surface="dlcf-site"] {
+  color-scheme: light;
+  --color-bg: var(--color-mist-50);
+  --color-surface: #ffffff;
+  --color-surface-raised: var(--color-dclm-50);
+  --color-text: var(--color-dclm-950);
+  --color-text-muted: #4f6274;
+  --color-border: rgb(7 27 48 / 0.12);
+  --color-border-strong: rgb(7 27 48 / 0.28);
+  --color-primary: var(--color-dclm-600);
+  --color-primary-hover: var(--color-dclm-700);
+  --color-accent: var(--color-dclm-500);
+  --color-accent-soft: rgb(51 143 224 / 0.12);
+  --color-link: var(--color-dclm-600);
+  --color-danger: #b42318;
+  --color-success: #1f7a4d;
+  --color-focus: var(--color-dclm-500);
+  --site-danger-on-dark: #ffd4cf;
+
+  --font-display: var(--font-montserrat), "Avenir Next", "Segoe UI", sans-serif;
+
+  /* Website layout */
+  --site-max: 1440px;
+  --site-gutter: clamp(1.25rem, 4vw, 4rem);
+  --site-section-y: clamp(4.5rem, 9vw, 8rem);
+  --site-header-h: 88px;
+  --site-header-h-mobile: 72px;
+  --site-hero-min-h: min(94svh, 920px);
+  --site-hero-min-h-mobile: min(92svh, 780px);
+  --site-page-hero-min-h: clamp(26rem, 56svh, 36rem);
+  --site-page-hero-min-h-mobile: clamp(23rem, 60svh, 30rem);
+  --site-forum-max: 1320px;
+  --site-forum-left: 14.5rem;
+  --site-forum-right: 18rem;
+  --site-forum-gap: clamp(var(--space-4), 2vw, var(--space-6));
+  --site-forum-masthead-min: 13rem;
+  --site-forum-avatar-sm: 1.75rem;
+  --site-forum-avatar-md: 2.5rem;
+  --site-forum-avatar-lg: 4rem;
+  --site-cta-h: 3.25rem;
+  --site-cta-px: 1.75rem;
+  --site-cta-font: 1rem;
+  --site-cta-arrow-size: 1.125rem;
+  --site-icon-btn: 2.75rem;
+  --site-ticker-h: 8rem;
+  --site-ticker-size: clamp(2.5rem, 5.2vw, 4.5rem);
+  --site-nav-size: 0.8125rem;
+  --site-nav-tracking: 0.06em;
+  --site-header-cta-h: 2.5rem;
+  --site-play-size: 4.5rem;
+  --site-orbit-size: 26rem;
+  --site-cta-ring-size: 24rem;
+  --site-badge-dark-bg: rgb(7 27 48 / 0.7);
+
+  /* Website type scale */
+  --site-display-xl: clamp(2.75rem, 5.8vw, 5.5rem);
+  --site-display-lg: clamp(2.25rem, 4.4vw, 4.125rem);
+  --site-display-md: clamp(1.75rem, 3vw, 2.75rem);
+  --site-title: clamp(1.375rem, 2vw, 1.75rem);
+  --site-lead: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --site-label: 0.75rem;
+  --site-tracking-display: -0.03em;
+  --site-tracking-label: 0.18em;
+
+  /* Website shape, depth, surfaces */
+  --site-radius-media: 28px;
+  --site-radius-card: 24px;
+  --site-radius-panel: 36px;
+  --site-shadow-card: 0 28px 60px -32px rgb(7 27 48 / 0.35);
+  --site-shadow-lift: 0 34px 70px -30px rgb(7 27 48 / 0.45);
+  --site-shadow-cta: 0 14px 30px -12px rgb(29 114 194 / 0.65);
+  --site-cta-bg: var(--color-dclm-600);
+  --site-cta-bg-hover: var(--color-dclm-700);
+  --site-on-dark: #ffffff;
+  --site-on-dark-muted: rgb(255 255 255 / 0.76);
+  --site-on-dark-tint: rgb(255 255 255 / 0.14);
+  --site-on-dark-border: rgb(255 255 255 / 0.22);
+  --site-on-dark-panel: rgb(255 255 255 / 0.07);
+  --site-on-dark-row-border: rgb(255 255 255 / 0.14);
+  --site-events-bg: linear-gradient(
+    135deg,
+    var(--color-dclm-950) 0%,
+    var(--color-dclm-900) 55%,
+    var(--color-dclm-800) 100%
+  );
+  --site-newsletter-bg: linear-gradient(
+    135deg,
+    var(--color-dclm-950) 0%,
+    var(--color-dclm-800) 48%,
+    var(--color-dclm-700) 100%
+  );
+  --site-newsletter-glow: radial-gradient(
+    55% 80% at 92% 8%,
+    rgb(138 197 242 / 0.22) 0%,
+    rgb(138 197 242 / 0) 70%
+  );
+  --site-video-tint: linear-gradient(
+    120deg,
+    rgb(7 27 48 / 0.45) 0%,
+    rgb(7 27 48 / 0) 65%
+  );
+  --site-image-overlay: linear-gradient(
+    to top,
+    rgb(7 27 48 / 0.78) 0%,
+    rgb(7 27 48 / 0.12) 55%,
+    rgb(7 27 48 / 0) 100%
+  );
+  --site-hero-overlay: linear-gradient(
+    100deg,
+    rgb(7 27 48 / 0.92) 0%,
+    rgb(7 27 48 / 0.62) 42%,
+    rgb(7 27 48 / 0.12) 78%
+  );
+  --site-glow-blue: radial-gradient(
+    60% 70% at 80% 20%,
+    rgb(51 143 224 / 0.35) 0%,
+    rgb(51 143 224 / 0) 70%
+  );
+  --site-header-scrim: linear-gradient(
+    to bottom,
+    rgb(7 27 48 / 0.62) 0%,
+    rgb(7 27 48 / 0) 100%
+  );
+  --site-header-bg: rgb(255 255 255 / 0.94);
+  --site-shadow-header:
+    0 1px 0 var(--color-border), 0 16px 40px -30px rgb(7 27 48 / 0.32);
+
+  /* Gatekeeper overview data visualization */
+  --gate-card-shadow:
+    0 1px 2px rgb(7 27 48 / 0.04), 0 14px 34px -28px rgb(7 27 48 / 0.3);
+  --gate-chart-grid: rgb(7 27 48 / 0.08);
+  --gate-chart-area-start: rgb(51 143 224 / 0.28);
+  --gate-chart-area-end: rgb(51 143 224 / 0);
+
+  /* Website motion */
+  --site-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --site-dur-reveal: 700ms;
+  --site-dur-ticker: 30s;
+  --site-dur-bob: 2.6s;
+  --site-dur-spin: 0.9s;
+}
+
+/*
+ * Website CMS — utilitarian editorial workspace. Separate from the public site
+ * and Testimony surfaces; canvas + dark sidebar + cobalt actions (design.md §4.6).
+ */
+[data-surface="cms"] {
+  color-scheme: light;
+  --color-bg: #f2f5f9;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7f9fc;
+  --color-text: #111827;
+  --color-text-muted: #5b6779;
+  --color-border: rgb(17 24 39 / 0.1);
+  --color-border-strong: rgb(17 24 39 / 0.24);
+  --color-primary: var(--color-dclm-700);
+  --color-primary-hover: var(--color-dclm-800);
+  --color-link: var(--color-dclm-700);
+  --color-danger: #b42318;
+  --color-success: #1f7a4d;
+  --color-focus: var(--color-dclm-500);
+
+  --cms-sidebar-bg: var(--color-dclm-950);
+  --cms-sidebar-text: #ffffff;
+  --cms-sidebar-muted: rgb(255 255 255 / 0.68);
+  --cms-sidebar-border: rgb(255 255 255 / 0.14);
+  --cms-sidebar-hover: rgb(255 255 255 / 0.1);
+  --cms-sidebar-active: var(--color-dclm-600);
+  --cms-sidebar-width: 256px;
+  --cms-topbar-bg: rgb(255 255 255 / 0.92);
+  --cms-danger-soft: rgb(180 35 24 / 0.08);
+  --cms-success-soft: rgb(31 122 77 / 0.1);
+  --cms-warning-soft: #fff4e5;
+  --cms-warning-text: #8a4b0f;
+  --cms-serp-title: #1a0dab;
+  --cms-serp-description: #4d5156;
+  --cms-serp-url: #1f7a4d;
+  --cms-shadow-card:
+    0 1px 2px rgb(17 24 39 / 0.05), 0 8px 24px -16px rgb(17 24 39 / 0.18);
+  --cms-shadow-modal: 0 24px 80px -24px rgb(17 24 39 / 0.45);
+  --cms-image-bg: #e7edf4;
+  --cms-overlay: rgb(11 27 48 / 0.55);
+  --cms-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /*
@@ -216,6 +414,8 @@
   --color-focus: #ffffff;
 
   --capture-chrome: rgb(0 0 0 / 0.35);
+  --capture-badge-bg: rgb(7 27 48 / 0.72);
+  --capture-accent: var(--color-dclm-400);
   --capture-scrim-top: linear-gradient(
     to bottom,
     rgb(0 0 0 / 0.55) 0%,

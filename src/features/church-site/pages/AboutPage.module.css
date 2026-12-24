@@ -1,0 +1,194 @@
+.whoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(var(--space-8), 6vw, var(--space-20));
+  align-items: center;
+}
+
+.whoCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.whoCopy h2 {
+  margin-bottom: var(--space-1);
+}
+
+.whoMedia {
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--space-8);
+  padding-left: var(--space-6);
+}
+
+.whoFigure {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--site-radius-panel);
+  background-color: var(--color-mist-100);
+  box-shadow: var(--site-shadow-card);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform var(--site-dur-reveal) var(--site-ease-out);
+}
+
+.whoFigure:hover .image {
+  transform: scale(1.04);
+}
+
+.whoBadge {
+  position: absolute;
+  left: 0;
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-dclm-600);
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+  box-shadow: var(--site-shadow-cta);
+}
+
+.valuesHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: clamp(var(--space-10), 5vw, var(--space-16));
+}
+
+.valuesTitle {
+  max-width: 18ch;
+}
+
+.valuesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  list-style: none;
+}
+
+.valueCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--site-radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--site-shadow-card);
+}
+
+.valueIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-dclm-50);
+  color: var(--color-dclm-700);
+}
+
+.valueTitle {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.valueBody {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.dclmGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(var(--space-8), 6vw, var(--space-20));
+  align-items: center;
+}
+
+.dclmHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.dclmTitle {
+  max-width: 15ch;
+}
+
+.dclmBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .whoGrid,
+  .dclmGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .whoGrid {
+    gap: var(--space-10);
+  }
+
+  .whoCopy {
+    max-width: 40rem;
+  }
+
+  .whoMedia {
+    width: 100%;
+    max-width: 38rem;
+  }
+
+  .valuesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dclmGrid {
+    gap: var(--space-8);
+  }
+}
+
+@media (max-width: 640px) {
+  .whoMedia {
+    padding-left: var(--space-4);
+    padding-bottom: var(--space-6);
+  }
+
+  .whoBadge {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .valuesGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .valueCard {
+    padding: var(--space-5);
+  }
+}

@@ -1,0 +1,215 @@
+.hero {
+  position: relative;
+  display: flex;
+  min-height: var(--site-hero-min-h);
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-dclm-950);
+  color: var(--site-on-dark);
+  --color-focus: var(--color-dclm-300);
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.image {
+  object-fit: cover;
+  object-position: 50% 34%;
+  animation: heroImageIn var(--site-dur-reveal) var(--site-ease-out) both;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--site-image-overlay),
+    var(--site-hero-overlay);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: var(--site-max);
+  min-height: var(--site-hero-min-h);
+  margin: 0 auto;
+  padding: calc(var(--site-header-h) + var(--space-16)) var(--site-gutter)
+    clamp(var(--space-12), 6vw, var(--space-20));
+}
+
+.copy {
+  max-width: 70rem;
+  animation: heroCopyIn var(--site-dur-reveal) var(--site-ease-out) both;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  color: var(--color-dclm-200);
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-dclm-300);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 68rem;
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--site-display-xl);
+  line-height: 0.98;
+  letter-spacing: var(--site-tracking-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.titleLead {
+  font-weight: 800;
+}
+
+.titleTail {
+  font-weight: 300;
+}
+
+.titleTail strong {
+  font-weight: 700;
+}
+
+.subline {
+  max-width: 46ch;
+  margin-top: var(--space-6);
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--site-lead);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.scrollCue {
+  position: absolute;
+  right: var(--site-gutter);
+  bottom: clamp(var(--space-12), 6vw, var(--space-20));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--site-on-dark-muted);
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 600;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.scrollCue:hover {
+  color: var(--site-on-dark);
+}
+
+.scrollIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--site-icon-btn);
+  height: var(--site-icon-btn);
+  border: 1px solid var(--site-on-dark-border);
+  border-radius: var(--radius-pill);
+  animation: scrollBob var(--site-dur-bob) ease-in-out infinite;
+}
+
+@keyframes heroImageIn {
+  from {
+    transform: scale(1.06);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroCopyIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrollBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(var(--space-1));
+  }
+}
+
+@media (max-width: 1079px) {
+  .scrollCue {
+    display: none;
+  }
+
+  .inner {
+    padding-top: calc(var(--site-header-h) + var(--space-12));
+  }
+}
+
+@media (max-width: 640px) {
+  .hero,
+  .inner {
+    min-height: var(--site-hero-min-h-mobile);
+  }
+
+  .inner {
+    padding-bottom: var(--space-12);
+  }
+
+  .title {
+    line-height: 1.02;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-4);
+  }
+
+  .subline {
+    margin-top: var(--space-5);
+  }
+
+  .actions {
+    margin-top: var(--space-6);
+  }
+}

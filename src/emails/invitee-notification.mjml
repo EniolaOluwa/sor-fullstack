@@ -1,0 +1,181 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-title>{{title}}</mj-title>
+    <mj-preview>{{preview}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Montserrat, Arial, Helvetica, sans-serif" />
+      <mj-text color="#0b2a4a" font-size="15px" line-height="1.65" />
+      <mj-button
+        background-color="#1d72c2"
+        color="#ffffff"
+        border-radius="999px"
+        font-family="Montserrat, Arial, Helvetica, sans-serif"
+        font-weight="700"
+        font-size="13px"
+        inner-padding="14px 24px"
+        letter-spacing="0.04em"
+      />
+    </mj-attributes>
+    <mj-style>
+      .section-top { border-radius: 18px 18px 0 0; overflow: hidden; }
+      .section-bottom { border-radius: 0 0 18px 18px; overflow: hidden; }
+      a { text-decoration: none; }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#f0f7fe" width="600px">
+    <mj-section padding="24px 0 0">
+      <mj-column>
+        <mj-image
+          src="{{logoUrl}}"
+          width="84px"
+          alt="DLCF Lugbe logo"
+          padding-bottom="8px"
+        />
+        <mj-text
+          align="center"
+          color="#165b9c"
+          font-size="12px"
+          font-weight="700"
+          letter-spacing="0.18em"
+          text-transform="uppercase"
+        >
+          DLCF LUGBE
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section
+      css-class="section-top"
+      background-color="#071b30"
+      padding="36px 28px 36px"
+    >
+      <mj-column>
+        <mj-text align="center" padding-bottom="10px">
+          <span
+            style="display: inline-block; padding: 6px 14px; border-radius: 999px; background-color: #338fe0; color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase"
+          >
+            Invited Guest
+          </span>
+        </mj-text>
+        <mj-text
+          align="center"
+          color="#ffffff"
+          font-size="28px"
+          font-weight="800"
+          line-height="1.15"
+          padding-top="6px"
+        >
+          We&apos;re glad you&apos;re joining us, {{firstName}}
+        </mj-text>
+        <mj-text align="center" color="#ddeefc" font-size="15px" padding-top="14px">
+          Thank you for accepting our invitation to {{theme}}. Your place is
+          confirmed, and we look forward to welcoming you.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="0 28px">
+      <mj-column width="100%">
+        <mj-text
+          color="#165b9c"
+          font-size="11px"
+          font-weight="700"
+          letter-spacing="0.14em"
+          text-transform="uppercase"
+          padding-top="28px"
+        >
+          YOUR INVITATION IS CONFIRMED
+        </mj-text>
+        <mj-text
+          color="#0b2a4a"
+          font-size="24px"
+          font-weight="800"
+          line-height="1.2"
+          padding-top="4px"
+        >
+          {{firstName}}, your guest registration is ready.
+        </mj-text>
+        <mj-text color="#5b6b7c" font-size="13px" padding-top="8px">
+          Registration number:
+          <strong style="color: #0b2a4a">{{registrationNumber}}</strong>
+        </mj-text>
+        <mj-text
+          color="#165b9c"
+          font-size="11px"
+          font-weight="700"
+          letter-spacing="0.14em"
+          text-transform="uppercase"
+          padding-top="20px"
+        >
+          YOUR BIBLE STUDY GROUP
+        </mj-text>
+        <mj-text
+          color="#0b2a4a"
+          font-size="28px"
+          font-weight="800"
+          line-height="1.1"
+          padding-top="4px"
+        >
+          {{groupLabel}}
+        </mj-text>
+        <mj-divider border-color="#ddeefc" padding="22px 0 8px" />
+        <mj-text color="#0b2a4a" font-size="15px" padding-bottom="8px">
+          Download the retreat programme and keep your invited guest ID card
+          handy throughout the retreat.
+        </mj-text>
+        <mj-button href="{{programUrl}}" align="left" padding="8px 0 0">
+          Download programme
+        </mj-button>
+        <mj-button
+          href="{{cardUrl}}"
+          align="left"
+          background-color="#ffffff"
+          color="#165b9c"
+          border="1px solid #1d72c2"
+          padding="12px 0 0"
+        >
+          View ID card
+        </mj-button>
+        <mj-button
+          href="{{forumUrl}}"
+          align="left"
+          background-color="#ffffff"
+          color="#165b9c"
+          border="1px solid #1d72c2"
+          padding="12px 0 0"
+        >
+          Join the retreat forum
+        </mj-button>
+        <mj-text color="#5b6b7c" font-size="12px" line-height="1.6" padding-top="24px">
+          You can also open the programme here:<br />
+          <a href="{{programUrl}}" style="color: #1d72c2">{{programUrl}}</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section
+      css-class="section-bottom"
+      background-color="#ffffff"
+      padding="20px 28px 28px"
+    >
+      <mj-column>
+        <mj-text color="#5b6b7c" font-size="12px" line-height="1.6" padding-top="0">
+          This is an automated message; replies are not monitored. If you need
+          help, speak to a gatekeeper or the registration desk.
+        </mj-text>
+        <mj-text color="#8aa0b5" font-size="11px" padding-top="12px">
+          DLCF Lugbe · {{theme}}
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="18px 0 28px">
+      <mj-column>
+        <mj-text align="center" color="#8aa0b5" font-size="11px">
+          You are receiving this email because you accepted our invitation to
+          {{theme}}.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

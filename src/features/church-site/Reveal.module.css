@@ -1,0 +1,15 @@
+.reveal {
+  transition:
+    opacity var(--site-dur-reveal) var(--site-ease-out),
+    transform var(--site-dur-reveal) var(--site-ease-out);
+}
+
+.pending {
+  opacity: 0;
+  transform: translateY(var(--space-8));
+}
+
+.shown {
+  opacity: 1;
+  transform: none;
+}

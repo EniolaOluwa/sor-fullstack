@@ -1,8 +1,15 @@
 import { z } from "zod";
 import { createInsertSchema, createUpdateSchema } from "drizzle-zod";
 import {
+  gatekeeperGroupValues,
+  gatekeeperSexValues,
+  gatekeeperSmsStatusValues,
+} from "@/lib/gatekeeper/constants";
+import { isValidDateOnly, lagosDateString } from "@/lib/gatekeeper/dates";
+import {
   events,
   liveState,
+  newsletterSubscribers,
   programItems,
   songs,
   testimonies,
@@ -117,3 +124,77 @@ export const videoTestimonyInputSchema = z.object({
     .refine((value) => !value.includes(".."), "Invalid video reference"),
   programId: testimonyProgramId,
 });
+
+/* Gatekeeper registrations */
+
+const gatekeeperName = z
+  .string()
+  .trim()
+  .min(2, "Enter your full name.")
+  .max(100, "Keep your name under 100 characters.")
+  .transform((value) => value.replace(/\s+/g, " "));
+
+const gatekeeperCampus = z
+  .string()
+  .trim()
+  .min(2, "Enter your campus.")
+  .max(80, "Keep the campus name under 80 characters.")
+  .transform((value) => value.replace(/\s+/g, " "));
+
+const gatekeeperPhone = z
+  .string()
+  .trim()
+  .regex(/^0\d{10}$/, "Enter an 11-digit phone number starting with 0.");
+
+const gatekeeperEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Enter your email address.")
+  .max(254, "That email address is too long.")
+  .pipe(z.email("Enter a valid email address."));
+
+const gatekeeperArrivalDate = z
+  .string()
+  .trim()
+  .min(1, "Select your date of arrival.")
+  .refine(isValidDateOnly, "Enter a valid date of arrival.")
+  .refine(
+    (value) => value <= lagosDateString(),
+    "Date of arrival cannot be in the future.",
+  );
+
+export const gatekeeperRegistrationInputSchema = z.object({
+  fullName: gatekeeperName,
+  sex: z.enum(gatekeeperSexValues, { error: "Select your sex." }),
+  group: z.enum(gatekeeperGroupValues, { error: "Select your group." }),
+  campus: gatekeeperCampus,
+  phone: gatekeeperPhone,
+  email: gatekeeperEmail,
+  arrivalDate: gatekeeperArrivalDate,
+});
+
+export const gatekeeperAdminUpdateSchema = gatekeeperRegistrationInputSchema;
+
+export type GatekeeperRegistrationInput = z.infer<
+  typeof gatekeeperRegistrationInputSchema
+>;
+
+export const gatekeeperGroupFilterSchema = z.enum(gatekeeperGroupValues);
+export const gatekeeperSexFilterSchema = z.enum(gatekeeperSexValues);
+export const gatekeeperSmsFilterSchema = z.enum(gatekeeperSmsStatusValues);
+
+/* Newsletter */
+
+const newsletterEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Please enter your email address.")
+  .max(254, "That email address is too long.")
+  .pipe(z.email("Please enter a valid email address."));
+
+export const newsletterSubscriberInsertSchema = createInsertSchema(
+  newsletterSubscribers,
+  { email: newsletterEmail },
+).pick({ email: true });

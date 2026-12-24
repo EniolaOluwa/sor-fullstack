@@ -39,6 +39,12 @@ a {
   outline-offset: var(--focus-ring-offset);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-surface="dlcf-site"]) {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

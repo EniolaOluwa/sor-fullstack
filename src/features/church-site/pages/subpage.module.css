@@ -1,0 +1,114 @@
+/*
+ * Shared subpage layout primitives for the DLCF Lugbe public website.
+ * Page components compose these with their own CSS Module for page-specific
+ * grids and cards.
+ */
+
+.section {
+  padding: var(--site-section-y) 0;
+  background-color: var(--color-surface);
+}
+
+.sectionMist {
+  background-color: var(--color-bg);
+}
+
+.sectionPale {
+  background-color: var(--color-dclm-50);
+}
+
+.sectionDark {
+  --sub-eyebrow: var(--color-dclm-300);
+  --sub-heading: var(--site-on-dark);
+  --sub-accent: var(--color-dclm-200);
+  --sub-body: var(--site-on-dark-muted);
+  --color-focus: var(--color-dclm-300);
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-dclm-900);
+  background-image: var(--site-events-bg);
+  color: var(--site-on-dark);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 0 var(--site-gutter);
+}
+
+.eyebrow {
+  color: var(--sub-eyebrow, var(--color-dclm-700));
+  font-family: var(--font-display);
+  font-size: var(--site-label);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--site-tracking-label);
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--sub-heading, var(--color-text));
+  font-family: var(--font-display);
+  font-size: var(--site-display-md);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--site-tracking-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.titleLarge {
+  font-size: var(--site-display-lg);
+  line-height: 0.98;
+}
+
+.titleLead {
+  font-weight: 800;
+}
+
+.titleTail {
+  color: var(--sub-accent, var(--color-dclm-600));
+  font-weight: 300;
+}
+
+.body {
+  max-width: 48ch;
+  color: var(--sub-body, var(--color-text-muted));
+  font-size: var(--site-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.splitHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(var(--space-8), 6vw, var(--space-20));
+  align-items: end;
+  margin-bottom: clamp(var(--space-10), 5vw, var(--space-16));
+}
+
+.splitBody {
+  padding-bottom: var(--space-1);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+@media (max-width: 1023px) {
+  .splitHead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin-bottom: var(--space-12);
+  }
+
+  .splitBody {
+    padding-bottom: 0;
+  }
+}
