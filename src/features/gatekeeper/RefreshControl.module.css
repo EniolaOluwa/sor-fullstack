@@ -1,0 +1,64 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--space-10) + var(--space-1));
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-dclm-700);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--site-ease-out),
+    border-color var(--dur-base) var(--site-ease-out),
+    color var(--dur-base) var(--site-ease-out);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-dclm-600);
+  background-color: var(--color-dclm-50);
+  color: var(--color-dclm-800);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button:disabled {
+  opacity: 0.72;
+  cursor: progress;
+}
+
+.icon {
+  flex: 0 0 auto;
+}
+
+.spinning {
+  animation: spin var(--site-dur-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .spinning {
+    animation: none;
+  }
+}

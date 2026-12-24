@@ -9,6 +9,8 @@ import styles from "./IdCard.module.css";
 
 type IdCardProps = {
   card: GatekeeperCardData;
+  /** Success-screen variant: full-width download CTA without the helper copy. */
+  compact?: boolean;
 };
 
 const CARD_WIDTH = 1200;
@@ -226,7 +228,7 @@ async function renderCardPng(
   });
 }
 
-export default function IdCard({ card }: IdCardProps) {
+export default function IdCard({ card, compact = false }: IdCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -253,7 +255,9 @@ export default function IdCard({ card }: IdCardProps) {
   };
 
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={`${styles.wrapper} ${compact ? styles.wrapperCompact : ""}`}
+    >
       <article
         ref={cardRef}
         className={styles.card}
@@ -316,9 +320,11 @@ export default function IdCard({ card }: IdCardProps) {
           )}
           {busy ? "Preparing PNG…" : "Download ID card"}
         </GatekeeperButton>
-        <p className={styles.actionsHint}>
-          Saves a high-resolution PNG of this card to your device.
-        </p>
+        {compact ? null : (
+          <p className={styles.actionsHint}>
+            Saves a high-resolution PNG of this card to your device.
+          </p>
+        )}
       </div>
 
       {error ? (

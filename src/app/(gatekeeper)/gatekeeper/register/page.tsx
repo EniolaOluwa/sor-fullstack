@@ -28,19 +28,7 @@ export default function GatekeeperRegisterPage() {
           <GatekeeperFlyer />
         </section>
 
-        <section className={styles.card} aria-labelledby="registration-heading">
-          <div className={styles.cardHead}>
-            <p className={styles.cardKicker}>Retreat registration</p>
-            <h2 id="registration-heading" className={styles.cardTitle}>
-              Participant registration
-            </h2>
-            <p className={styles.cardHint}>
-              Every field is required. Your ID card is generated immediately
-              after registration.
-            </p>
-          </div>
-          <RegistrationForm />
-        </section>
+        <RegistrationForm />
 
         <p className={styles.foot}>
           DLCF Lugbe · {GATEKEEPER_THEME}

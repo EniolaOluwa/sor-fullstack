@@ -27,11 +27,18 @@ export default function EmailPanel({
 }: EmailPanelProps) {
   const router = useRouter();
   const [stats, setStats] = useState(initialStats);
+  const [lastServerStats, setLastServerStats] = useState(initialStats);
   const [message, setMessage] = useState<{
     tone: "error" | "success";
     text: string;
   } | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // Adopt refreshed server stats after a manual or scheduled dashboard refresh.
+  if (initialStats !== lastServerStats) {
+    setLastServerStats(initialStats);
+    setStats(initialStats);
+  }
 
   const runBatches = async (first: GatekeeperEmailActionResult) => {
     let result = first;

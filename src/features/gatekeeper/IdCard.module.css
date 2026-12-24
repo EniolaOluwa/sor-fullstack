@@ -163,6 +163,15 @@
   color: var(--color-text-muted);
 }
 
+.wrapperCompact .actions {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.wrapperCompact .actions > button {
+  width: 100%;
+}
+
 .error {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -178,6 +187,48 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@container (max-width: 420px) {
+  .card {
+    gap: var(--space-4);
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .info {
+    gap: var(--space-3);
+  }
+
+  .name {
+    font-size: var(--text-2xl);
+    line-height: 1.05;
+  }
+
+  .group {
+    font-size: var(--text-xl);
+  }
+
+  .qr {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--site-on-dark-row-border);
+  }
+
+  .qrImage {
+    flex: 0 0 auto;
+    width: var(--space-16);
+  }
+
+  .qrCaption {
+    text-align: left;
   }
 }
 

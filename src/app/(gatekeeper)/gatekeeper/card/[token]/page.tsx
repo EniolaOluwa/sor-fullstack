@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import ForumInviteCard from "@/features/gatekeeper/ForumInviteCard";
 import GatekeeperPublicHeader from "@/features/gatekeeper/GatekeeperPublicHeader";
 import IdCard from "@/features/gatekeeper/IdCard";
 import { GATEKEEPER_THEME } from "@/lib/gatekeeper/constants";
@@ -46,6 +47,8 @@ export default async function GatekeeperCardPage({
         <section className={styles.panel} aria-label="Your ID card">
           <IdCard card={card} />
         </section>
+
+        <ForumInviteCard />
 
         <p className={styles.note}>
           This card link is private to you. If you lose it, contact the
