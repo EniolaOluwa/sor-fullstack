@@ -1,5 +1,4 @@
 import "server-only";
-import { Resend } from "resend";
 import {
   inviteeNotificationHtml,
   participantNotificationHtml,
@@ -14,8 +13,9 @@ import {
   getEmailLogoUrl,
   getGatekeeperProgramUrl,
   getResendConfig,
-  type ResendConfig,
 } from "../gatekeeper/config";
+import { sendTransactionalEmail } from "./email";
+import { getForumLinkForRegistrationEmail } from "./forum-email";
 import {
   claimGatekeeperEmailBatch,
   getGatekeeperEmailStats,
@@ -26,10 +26,6 @@ import {
   type GatekeeperEmailStats,
   type GatekeeperRegistration,
 } from "./gatekeeper";
-
-type SendResult =
-  | { ok: true; messageId: string }
-  | { ok: false; error: string };
 
 export type GatekeeperEmailReadiness = {
   ready: boolean;
@@ -83,6 +79,7 @@ export function buildGatekeeperNotificationEmail(
     | "group"
   >,
   programUrl: string,
+  forumUrl: string,
 ): { subject: string; html: string; text: string } {
   const firstName =
     registration.fullName.trim().split(/\s+/)[0] || registration.fullName;
@@ -108,6 +105,7 @@ export function buildGatekeeperNotificationEmail(
       registrationNumber: escapeHtml(registration.registrationNumber),
       programUrl: escapeHtml(programUrl),
       cardUrl: escapeHtml(cardUrl),
+      forumUrl: escapeHtml(forumUrl),
       logoUrl: escapeHtml(logoUrl),
     });
 
@@ -124,6 +122,7 @@ export function buildGatekeeperNotificationEmail(
       "",
       `Download the retreat programme: ${programUrl}`,
       `View your ID card: ${cardUrl}`,
+      `Join the retreat forum: ${forumUrl}`,
       "",
       "Keep your invited guest ID card handy throughout the retreat.",
       "",
@@ -145,6 +144,7 @@ export function buildGatekeeperNotificationEmail(
     registrationNumber: escapeHtml(registration.registrationNumber),
     programUrl: escapeHtml(programUrl),
     cardUrl: escapeHtml(cardUrl),
+    forumUrl: escapeHtml(forumUrl),
     logoUrl: escapeHtml(logoUrl),
   });
 
@@ -161,6 +161,7 @@ export function buildGatekeeperNotificationEmail(
     "",
     `Download the retreat programme: ${programUrl}`,
     `View your ID card: ${cardUrl}`,
+    `Join the retreat forum: ${forumUrl}`,
     "",
     "Keep your participant ID card handy throughout the retreat.",
     "",
@@ -168,50 +169,6 @@ export function buildGatekeeperNotificationEmail(
   ].join("\n");
 
   return { subject, html, text };
-}
-
-function formatFromAddress(config: ResendConfig): string {
-  return `${config.fromName} <${config.fromEmail}>`;
-}
-
-async function sendResendEmail(
-  to: string,
-  subject: string,
-  html: string,
-  text: string,
-): Promise<SendResult> {
-  const config = getResendConfig();
-  if (!config) return { ok: false, error: "Resend is not configured." };
-
-  try {
-    const resend = new Resend(config.apiKey, { baseUrl: config.baseUrl });
-    const { data, error } = await resend.emails.send(
-      {
-        from: formatFromAddress(config),
-        to: [to],
-        subject,
-        html,
-        text,
-        ...(config.replyTo ? { replyTo: config.replyTo } : {}),
-      },
-      { signal: AbortSignal.timeout(10000) },
-    );
-
-    if (error) {
-      const message = error.message || "Resend rejected the email.";
-      return { ok: false, error: message.slice(0, 500) };
-    }
-    if (!data?.id) {
-      return { ok: false, error: "Resend did not return a message ID." };
-    }
-    return { ok: true, messageId: data.id };
-  } catch (error) {
-    const name = error instanceof Error ? error.name : "";
-    if (name === "TimeoutError" || name === "AbortError") {
-      return { ok: false, error: "Resend request timed out." };
-    }
-    return { ok: false, error: "Could not reach Resend." };
-  }
 }
 
 async function deliverClaimedEmail(
@@ -223,8 +180,13 @@ async function deliverClaimedEmail(
     return "not_configured";
   }
 
-  const email = buildGatekeeperNotificationEmail(registration, programUrl);
-  const result = await sendResendEmail(
+  const forumUrl = await getForumLinkForRegistrationEmail(registration.id);
+  const email = buildGatekeeperNotificationEmail(
+    registration,
+    programUrl,
+    forumUrl,
+  );
+  const result = await sendTransactionalEmail(
     registration.email,
     email.subject,
     email.html,

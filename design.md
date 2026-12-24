@@ -239,6 +239,11 @@ the Testimony admin surface `data-surface="testimony"` (§4.5).
   white / mist / pale-blue / navy sections, container, eyebrow, two-tone display title and
   body lead. Each page ends with a `PageCta` navy panel: one white pill primary action and
   one `inlineLight` secondary action.
+- **Forum** — a Reddit-inspired community layout inside the same site shell and DCLM
+  tokens: compact navy masthead, three-column desktop grid (topic rail, conversation feed,
+  information rail), circular topic avatars, underline sort tabs and compact thread cards.
+  Tablets drop the right rail; phones use a single column with horizontal topic chips.
+  Forum surfaces never use Reddit colours or branding.
 - Page compositions:
   - **Plan a Visit** — three numbered expect cards, shared `VisitDetailsCard`, and a
     sticky heading beside the native-disclosure `FaqList`.

@@ -136,6 +136,16 @@
         >
           View ID card
         </mj-button>
+        <mj-button
+          href="{{forumUrl}}"
+          align="left"
+          background-color="#ffffff"
+          color="#165b9c"
+          border="1px solid #1d72c2"
+          padding="12px 0 0"
+        >
+          Join the retreat forum
+        </mj-button>
         <mj-text color="#5b6b7c" font-size="12px" line-height="1.6" padding-top="24px">
           You can also open the programme here:<br />
           <a href="{{programUrl}}" style="color: #1d72c2">{{programUrl}}</a>

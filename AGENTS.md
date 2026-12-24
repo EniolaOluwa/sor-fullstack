@@ -77,6 +77,14 @@ Lugbe public website:
   authenticated organizers' CRUD and live controls; the earlier Audience and Display
   route groups were removed in the DLCF rebrand but their design system and data
   model remain.
+- **Retreat forum** (`/forum`, public read; moderation under the CMS Forum section) —
+  open to read, postable only by current Gatekeeper registrants. Participants sign in
+  through single-use email links (`/forum/join`, also embedded in the registration
+  emails) and get a separate `dlcf_forum_session` cookie. Each post stores the chosen
+  public label (first name, last name or registration number); never expose an author
+  registration id, email or phone to public pages. The opening post is a normal
+  `forum_posts` row. CMS editors moderate threads/posts/reports and manage topics.
+  Forum pages are request-time, `noindex`, and never use the Gatekeeper admin chrome.
 - **Standalone Testimony product** (`/testimony`, admin at `/testimony/admin`) keeps
   its own tables (`testimonies`, `testimony_programs`, `testimony_visits`), actions,
   visit beacon (`/api/testimony/visit`) and admin workspace. The public `/testimony`
@@ -140,12 +148,15 @@ Hard rules:
 - SOR/Testimony admin mutations are Server Functions guarded by `requireAdmin()`; CMS
   actions use the separate `requireCmsUser()` / `requireCmsOwner()` guards (`requireCmsOwner`
   for team management, subscriber data/export and the `contentReady` toggle). Actions
-  live next to their feature and delegate to a service. Public pages are read-only. Only
-  three public writers exist, all schema-validated, honeypot-guarded and IP-rate-limited:
-  Testimony submissions (`features/testimony/actions.ts`), the homepage newsletter
-  (`features/church-site/actions.ts`), and Gatekeeper registration
-  (`features/gatekeeper/actions/registrations.ts`). Gatekeeper delete/export actions and
-  routes must also check `actorCanDeleteOrExport`; hiding UI is never sufficient.
+  live next to their feature and delegate to a service. Public pages are read-only.
+  Schema-validated public writers are Testimony submissions
+  (`features/testimony/actions.ts`), the homepage newsletter
+  (`features/church-site/actions.ts`), Gatekeeper registration
+  (`features/gatekeeper/actions/registrations.ts`) and retreat forum actions
+  (`features/forum/actions.ts`). The newsletter and Testimony/Gatekeeper forms use
+  honeypots; forum content writes require the separate encrypted forum session and all
+  public writers are rate-limited. Gatekeeper delete/export actions and routes must also
+  check `actorCanDeleteOrExport`; hiding UI is never sufficient.
 - Website content documents are validated by the shared Zod contracts in
   `src/lib/website/schema.ts` (the JSONB columns are typed from their inferred types);
   never trust raw CMS payloads or write content without parsing. SOR/Testimony tables
@@ -243,6 +254,9 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
   `[A-Za-z0-9_-]`); e.g. `manage-<random-12-chars>`. Unset/invalid disables the CMS.
   Never commit the real value or add it to robots.txt/sitemap.
 - `CMS_SESSION_SECRET` — separate iron-session password for CMS cookies, ≥ 32 chars
+- `FORUM_SESSION_SECRET` — optional separate iron-session password for forum
+  participant cookies, ≥ 32 chars; when unset, a forum-specific key is derived from
+  `SESSION_SECRET`
 - `CMS_OWNER_NAME`, `CMS_OWNER_EMAIL`, `CMS_OWNER_PASSWORD` — used by `yarn cms:seed`
   to create the first CMS owner (existing owner keeps its current password on re-run)
 - `IG_OEMBED_TOKEN` — optional; enables Instagram oEmbed auto-fill

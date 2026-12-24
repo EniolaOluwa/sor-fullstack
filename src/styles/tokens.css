@@ -239,6 +239,14 @@
   --site-hero-min-h-mobile: min(92svh, 780px);
   --site-page-hero-min-h: clamp(26rem, 56svh, 36rem);
   --site-page-hero-min-h-mobile: clamp(23rem, 60svh, 30rem);
+  --site-forum-max: 1320px;
+  --site-forum-left: 14.5rem;
+  --site-forum-right: 18rem;
+  --site-forum-gap: clamp(var(--space-4), 2vw, var(--space-6));
+  --site-forum-masthead-min: 13rem;
+  --site-forum-avatar-sm: 1.75rem;
+  --site-forum-avatar-md: 2.5rem;
+  --site-forum-avatar-lg: 4rem;
   --site-cta-h: 3.25rem;
   --site-cta-px: 1.75rem;
   --site-cta-font: 1rem;
