@@ -1,0 +1,211 @@
+.shell[data-surface="dlcf-site"] {
+  --site-header-h: 0px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.skip {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: var(--site-shadow-lift);
+  transform: translateY(calc(-100% - var(--space-6)));
+  transition: transform var(--dur-fast) var(--site-ease-out);
+}
+
+.skip:focus {
+  transform: translateY(0);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-overlay);
+  border-bottom: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: var(--site-shadow-header);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--site-forum-max);
+  min-height: var(--space-16);
+  margin: 0 auto;
+  padding: var(--space-3) var(--site-gutter);
+  padding-top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  padding: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-dclm-100);
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordmarkLead {
+  font-weight: 800;
+}
+
+.wordmarkTail {
+  font-weight: 300;
+}
+
+.forumLabel {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--site-header-cta-h);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--site-cta-bg);
+  color: var(--site-on-dark);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--site-shadow-cta);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.action:hover {
+  background-color: var(--site-cta-bg-hover);
+}
+
+.action:focus-visible {
+  outline-color: var(--color-dclm-300);
+}
+
+.actionShort {
+  display: none;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.content > :global(main) {
+  flex: 1;
+}
+
+.footer {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--site-forum-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--site-gutter);
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.footerLink {
+  color: var(--color-link);
+  font-weight: 700;
+}
+
+.footerLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .headerInner {
+    min-height: calc(var(--space-12) + var(--space-2));
+    padding-inline: var(--space-4);
+  }
+
+  .mark {
+    width: var(--space-10);
+    height: var(--space-10);
+  }
+
+  .forumLabel {
+    display: none;
+  }
+
+  .action {
+    padding-inline: var(--space-4);
+  }
+
+  .actionFull {
+    display: none;
+  }
+
+  .actionShort {
+    display: inline;
+  }
+}

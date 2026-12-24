@@ -223,6 +223,12 @@ If `IG_OEMBED_TOKEN` is set, auto-fill thumbnail/caption via the Graph oEmbed AP
 - `SESSION_SECRET` — iron-session password, ≥ 32 chars
 - `NEXT_PUBLIC_APP_URL` — public origin used in QR codes, canonical URLs, sitemap and
   the post-publish static warm-up fetch (must be reachable from the server)
+- `PUBLIC_WEBSITE_LIVE` — public website launch switch. `true` serves the full DLCF
+  Lugbe site; `false` (or unset in production) rewrites `/` and the marketing pages to
+  the main-branch under-construction screen while Gatekeeper, the retreat forum,
+  Testimony, admin, APIs and the secret CMS path stay available. Unset defaults to
+  live in development. The forum uses a compact header/footer while held; CMS content
+  can still be edited and published behind the switch.
 - `MEDIA_DIR` — persistent directory for uploaded images (Dokploy volume)
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` —
   signed direct uploads for testimony videos (max 2 minutes) and website images

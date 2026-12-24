@@ -158,11 +158,12 @@
 }
 
 /*
- * Testimony admin surface: the internal standalone workspace keeps its quiet,
+ * Testimony admin surface and the under-construction screen keep the quiet,
  * light, black-on-white editorial system (design.md §4.5). The public
  * `/testimony` page now uses the DLCF public website shell and tokens.
  */
-[data-surface="testimony"] {
+[data-surface="testimony"],
+[data-surface="holding"] {
   color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
@@ -201,6 +202,12 @@
     rgb(16 16 20 / 0) 62%
   );
   --testimony-overlay: rgb(0 0 0 / 0.62);
+}
+
+/* Main-branch under-construction screen display scale */
+[data-surface="holding"] {
+  --holding-hero: clamp(2rem, 4vw, 3rem);
+  --holding-title: clamp(1.125rem, 2vw, 1.375rem);
 }
 
 /*
