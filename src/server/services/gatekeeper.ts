@@ -33,6 +33,7 @@ import {
   getKudiSmsConfig,
   getResendConfig,
 } from "../gatekeeper/config";
+import { publishGatekeeperRegistrationWelcome } from "../gatekeeper/registration-events";
 import type { GatekeeperRegistrationInput } from "../validation";
 
 export type GatekeeperRegistration =
@@ -193,6 +194,10 @@ export async function createGatekeeperRegistration(
       if (!result.ok) {
         return { ok: false, reason: "phone_exists" };
       }
+
+      // Commit has succeeded, so the registration is real. This is best-effort
+      // and never throws; live displays welcome the participant immediately.
+      await publishGatekeeperRegistrationWelcome(result.registration.fullName);
       return { ok: true, registration: result.registration };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
