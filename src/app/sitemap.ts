@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PHOTO_BOOTH_PATH } from "@/lib/retreat-photos";
 import { publicAppUrl } from "@/lib/urls";
 import { getWebsiteLastModified } from "@/server/services/website-content";
 
@@ -14,6 +15,7 @@ const ROUTES: {
   { path: "/messages", changeFrequency: "weekly", priority: 0.8 },
   { path: "/events", changeFrequency: "weekly", priority: 0.7 },
   { path: "/giving", changeFrequency: "monthly", priority: 0.6 },
+  { path: PHOTO_BOOTH_PATH, changeFrequency: "monthly", priority: 0.5 },
 ];
 
 /** Public crawl map — DLCF Lugbe Region homepage and subpages. */

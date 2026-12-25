@@ -10,6 +10,7 @@ type CtaLinkProps = {
   children: ReactNode;
   tone?: CtaTone;
   className?: string;
+  ariaLabel?: string;
 };
 
 function isExternal(href: string): boolean {
@@ -26,6 +27,7 @@ export default function CtaLink({
   children,
   tone = "solid",
   className,
+  ariaLabel,
 }: CtaLinkProps) {
   const classes = [styles.cta, styles[tone], className].filter(Boolean).join(" ");
 
@@ -40,7 +42,7 @@ export default function CtaLink({
 
   if (href.startsWith("/")) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} aria-label={ariaLabel}>
         {content}
       </Link>
     );
@@ -50,6 +52,7 @@ export default function CtaLink({
     <a
       href={href}
       className={classes}
+      aria-label={ariaLabel}
       {...(isExternal(href)
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}
