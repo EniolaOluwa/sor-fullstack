@@ -17,14 +17,19 @@ export const PHOTO_BOOTH_META = {
 
 export const PHOTO_BOOTH_HERO = {
   eyebrow: "December Retreat · Photo Gallery",
-  titleLead: "You Don’t Always",
-  titleTail: "Snap Me",
+  titleLead: "Find and save",
+  titleTail: "your pictures",
   body: "December Retreat photos, Deeper Life Campus Church. Choose a day to see and save your pictures.",
 } as const;
 
+const REMOVAL_WHATSAPP_MESSAGE =
+  "Hello, I’d like to request removal of my photo from the December Retreat gallery.";
+
 export const PHOTO_REMOVAL_CONTACT = {
-  phoneLabel: "0907 606 1806",
-  phoneHref: "tel:+2349076061806",
+  displayNumber: "0907 606 1806",
+  whatsappHref: `https://wa.me/2349076061806?text=${encodeURIComponent(
+    REMOVAL_WHATSAPP_MESSAGE,
+  )}`,
 } as const;
 
 export const PHOTO_CATEGORIES = [

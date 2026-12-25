@@ -100,14 +100,17 @@ export default function PhotoBoothPage() {
 
           <div className={styles.endNote}>
             <p className={styles.removal}>
-              Want a picture of you removed? Call{" "}
+              Want a picture of you removed? Contact{" "}
               <a
-                href={PHOTO_REMOVAL_CONTACT.phoneHref}
-                className={styles.phone}
+                href={PHOTO_REMOVAL_CONTACT.whatsappHref}
+                className={styles.whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Contact ${PHOTO_REMOVAL_CONTACT.displayNumber} on WhatsApp (opens in a new tab)`}
               >
-                {PHOTO_REMOVAL_CONTACT.phoneLabel}
+                {PHOTO_REMOVAL_CONTACT.displayNumber}
               </a>{" "}
-              or speak to any member of the photography team.
+              on WhatsApp or speak to any member of the photography team.
             </p>
             <p className={styles.colophon}>
               DLCF Lugbe Region · December Retreat
