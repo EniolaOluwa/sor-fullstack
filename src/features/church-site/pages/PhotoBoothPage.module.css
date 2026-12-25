@@ -317,7 +317,7 @@
   text-wrap: pretty;
 }
 
-.phone {
+.whatsappLink {
   color: var(--color-dclm-700);
   font-weight: 600;
   text-decoration: underline;
@@ -327,7 +327,7 @@
   transition: color var(--dur-base) var(--site-ease-out);
 }
 
-.phone:hover {
+.whatsappLink:hover {
   color: var(--color-dclm-900);
 }
 
@@ -380,8 +380,8 @@
   }
 
   .title {
-    font-size: clamp(2.25rem, 10.5vw, var(--site-display-xl));
-    line-height: 1.02;
+    font-size: clamp(1.75rem, 9vw, 2.5rem);
+    line-height: 1.05;
   }
 
   .body {
