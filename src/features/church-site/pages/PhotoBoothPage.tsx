@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowDown } from "lucide-react";
 import PhotoBoothDays from "@/features/church-site/PhotoBoothDays";
 import {
   PHOTO_ALBUM_COUNT,
@@ -36,9 +37,14 @@ export default function PhotoBoothPage() {
             </span>
           </div>
 
-          <span className={styles.chip}>
+          <span className={styles.chip} aria-label="December Retreat">
             <span className={styles.chipDot} aria-hidden="true" />
-            December Retreat
+            <span className={styles.chipFull} aria-hidden="true">
+              December Retreat
+            </span>
+            <span className={styles.chipShort} aria-hidden="true">
+              Retreat
+            </span>
           </span>
         </header>
 
@@ -64,23 +70,32 @@ export default function PhotoBoothPage() {
             </h1>
             <p className={styles.body}>{PHOTO_BOOTH_HERO.body}</p>
 
-            <ul
-              className={styles.stats}
-              aria-label={`${PHOTO_DAY_COUNT} days, ${PHOTO_ALBUM_COUNT} albums`}
-            >
-              <li className={styles.stat}>
-                <span className={styles.statValue}>{PHOTO_DAY_COUNT}</span>
-                <span className={styles.statLabel}>Days</span>
-              </li>
-              <li className={styles.stat}>
-                <span className={styles.statValue}>{PHOTO_ALBUM_COUNT}</span>
-                <span className={styles.statLabel}>Albums</span>
-              </li>
-            </ul>
+            <div className={styles.heroActions}>
+              <ul
+                className={styles.stats}
+                aria-label={`${PHOTO_DAY_COUNT} days, ${PHOTO_ALBUM_COUNT} albums`}
+              >
+                <li className={styles.stat}>
+                  <span className={styles.statValue}>{PHOTO_DAY_COUNT}</span>
+                  <span className={styles.statLabel}>Days</span>
+                </li>
+                <li className={styles.stat}>
+                  <span className={styles.statValue}>{PHOTO_ALBUM_COUNT}</span>
+                  <span className={styles.statLabel}>Albums</span>
+                </li>
+              </ul>
+              <a
+                href="#albums"
+                className={styles.scrollCue}
+                aria-label="Browse albums below"
+              >
+                <ArrowDown size={18} strokeWidth={2.2} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </section>
 
-        <div className={styles.content}>
+        <div id="albums" className={styles.content}>
           <PhotoBoothDays />
 
           <div className={styles.endNote}>
